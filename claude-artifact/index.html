@@ -288,7 +288,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
       <div class="lh">
         <h2 id="lt">كل المهام</h2>
         <label class="sortw">ترتيب حسب
-          <select id="sort"><option value="priority">الأولوية</option><option value="status">الحالة</option><option value="updated">آخر تحديث</option><option value="plan">رقم البند</option><option value="due">تاريخ النهاية</option></select>
+          <select id="sort"><option value="priority">الأولوية</option><option value="status">الحالة</option><option value="updated">آخر تحديث</option><option value="due">تاريخ النهاية</option></select>
         </label>
       </div>
       <div class="scope" id="tabs" style="margin-bottom:14px" aria-label="الحالات"></div>
@@ -338,6 +338,7 @@ const T=new Map(),W=new Map();
 let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
 const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table'};
 try{Object.assign(F,JSON.parse(localStorage.getItem('pmo-f')||'{}'),{q:''})}catch{}
+if(!['priority','status','updated','due'].includes(F.sort))F.sort='priority';
 const saveF=()=>{try{localStorage.setItem('pmo-f',JSON.stringify({scope:F.scope,sort:F.sort,view:F.view}))}catch{}};
 
 const nm=id=>!id?'سجل سابق':(NAMES[id]?.name||(id===ME.id?'أنت':'عضو في الفريق'));
@@ -357,9 +358,10 @@ function queue(k,fn){const p=(Q.get(k)||Promise.resolve()).then(fn,fn);const r=p
 function eff(id){
   const t=T.get(id);if(!t)return null;
   let status=t.status||'not_started',progress=t.progress||0,sAt=t.status_at||t.created_at||'',sBy=t.status_by||null,upd=t.updated_at||t.created_at||'';
-  const log=(t.log||[]).map(e=>({...e})),subs=(t.subtasks||[]).map(s=>({...s,src:'t'})),files=(t.files||[]).map(f=>({...f,src:'t'})),ext=[];
+  const log=(t.log||[]).map(e=>({...e})),subs=(t.subtasks||[]).map(s=>({...s,src:'t'})),files=(t.files||[]).map(f=>({...f,src:'t'})),ext=[],per={};
   for(const uid of t.assignees||[]){
     const w=W.get(uid)?.[id];if(!w)continue;
+    if(w.status)per[uid]={status:w.status,progress:w.progress,at:w.s_at||w.at};
     if((w.at||'')>upd)upd=w.at;
     if(w.status&&ST[w.status]&&(w.s_at||'')>sAt){status=w.status;progress=w.progress??progress;sAt=w.s_at;sBy=uid}
     for(const s of subs){const d=w.subDone?.[s.id];if(d&&(d.at||'')>(s.at||'')){s.done=d.done;s.at=d.at}}
@@ -368,10 +370,11 @@ function eff(id){
     for(const e of w.log||[])log.push({...e,by:uid});
     if(w.ext&&(w.ext.at||'')>(t.extRes?.[uid]?.at||''))ext.push({uid,...w.ext});
   }
+  if(t.status_by&&(!per[t.status_by]||(per[t.status_by].at||'')<(t.status_at||'')))per[t.status_by]={status:t.status,progress:t.progress,at:t.status_at};
   log.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   if(!ST[status])status='not_started';
   const raw=Math.max(0,Math.min(100,+progress||0));
-  return {...t,id,status,raw,progress:status==='done'?100:raw,sAt,sBy,upd,log,subs,files,ext};
+  return {...t,id,status,raw,progress:status==='done'?100:raw,sAt,sBy,upd,log,subs,files,ext,per};
 }
 const isLate=t=>t.due_date&&t.status!=='done'&&t.due_date<today();
 const mine=t=>(t.assignees||[]).includes(ME.id);
@@ -440,7 +443,7 @@ function base(){
   if(F.scope==='ext')a=a.filter(t=>t.ext.length);
   if(F.track)a=a.filter(t=>(t.track||'بدون مسار')===F.track);
   if(F.who)a=a.filter(t=>(t.assignees||[]).includes(F.who));
-  if(q)a=a.filter(t=>[t.title,t.track,t.plan_item_no,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
+  if(q)a=a.filter(t=>[t.title,t.track,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
   return a;
 }
 const num=v=>{const n=parseFloat(v);return isNaN(n)?1e9:n};
@@ -448,7 +451,6 @@ const SORTS={
   priority:(a,b)=>(a.status==='done')-(b.status==='done')||PRANK[a.priority]-PRANK[b.priority]||(a.due_date||'9999').localeCompare(b.due_date||'9999'),
   status:(a,b)=>SRANK[a.status]-SRANK[b.status]||PRANK[a.priority]-PRANK[b.priority],
   updated:(a,b)=>(b.upd||'').localeCompare(a.upd||''),
-  plan:(a,b)=>num(a.plan_item_no)-num(b.plan_item_no),
   due:(a,b)=>(a.status==='done')-(b.status==='done')||(a.due_date||'9999').localeCompare(b.due_date||'9999')};
 function visible(){let a=base();if(F.status)a=a.filter(t=>t.status===F.status);return a.sort(SORTS[F.sort]||SORTS.priority)}
 
@@ -514,11 +516,11 @@ function paint(){
   if(!loaded){}
   else if(!V.length){$('#list').innerHTML=`<div class="list empty">${ic(I.check)}<b>${A.length?'لا توجد نتائج':'لا توجد مهام بعد'}</b>${A.length?'جرّب تغيير التصفية أو البحث.':ME.admin?'أضف أول مهمة من زر «مهمة جديدة».':'ستظهر المهام هنا عندما يسندها المدير.'}</div>`}
   else if(F.view==='board'){
-    $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="lane" data-col="${k}"><h3><i style="background:${c}"></i>${l}<small>${L.length}</small></h3>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.plan_item_no?`<span>بند ${esc(t.plan_item_no)}</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}</div>${t.progress&&t.status!=='done'?`<div class="bar"><span style="width:${t.progress}%;background:${c}"></span></div>`:''}<div class="kr">${avs(t.assignees)}${dueHtml(t)}</div></article>`).join('')}</section>`}).join('')}</div>`;
+    $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="lane" data-col="${k}"><h3><i style="background:${c}"></i>${l}<small>${L.length}</small></h3>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}</div>${t.progress&&t.status!=='done'?`<div class="bar"><span style="width:${t.progress}%;background:${c}"></span></div>`:''}<div class="kr">${avs(t.assignees)}${dueHtml(t)}</div></article>`).join('')}</section>`}).join('')}</div>`;
   }else{
     $('#list').innerHTML=`<div class="list" role="table"><div class="row hd" role="row"><span>#</span><span></span><span>المهمة</span><span>الحالة</span><span>الأولوية</span><span>المسؤول</span><span>الموعد</span><span class="c-coord">جهة التنسيق</span><span>آخر تحديث</span></div>${V.map((t,i)=>`<div class="row ${t.status==='done'?'done':''}" role="row">
       <span class="idx">${i+1}</span>${ringBtn(t)}
-      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.plan_item_no?`<span>بند ${esc(t.plan_item_no)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
+      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
       <span class="tc c-st">${stSel(t)}</span><span class="tc c-pr">${cap(PR,t.priority)}</span><span class="tc c-who">${avs(t.assignees)}</span><span class="tc c-due">${dueHtml(t)}</span><span class="tc c-coord coord">${esc(t.coordination_with||'—')}</span><span class="tc c-upd upd">${esc(ago(t.upd))}</span>
       <div class="mob">${stSel(t)}${t.priority!=='low'?cap(PR,t.priority):''}${avs(t.assignees)}${t.due_date?dueHtml(t):''}</div></div>`).join('')}</div>`;
   }
@@ -562,16 +564,17 @@ function paintSheet(){
   }
   // details
   if(D.conflict)h+=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
-  h+=`<div class="gh"><span>${FIELDS.assignees}</span></div><div class="grp">`;
-  if(adm){h+=`<div class="chips">${asg.map(id=>`<span class="chip">${av(id)}${esc(nm(id))}<button data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x)}</button></span>`).join('')||'<span class="muted">لم يُسند لأحد بعد</span>'}</div><div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="إسناد إلى زميل…" autocomplete="off"></label><div class="res" id="asgR" hidden></div></div>`}
-  else h+=(t.assignees||[]).map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}</span></div>`).join('')||'<div class="cell muted">—</div>';
+  h+=`<div class="gh"><span>${FIELDS.assignees}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp">`;
+  const perTxt=id=>{const p=t?.per?.[id];return p?`${ST[p.status]?.[0]||''} · ${p.status==='done'?100:(p.progress??0)}% · ${ago(p.at)}`:(t?'لم يحدّث بعد':'')};
+  h+=asg.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc(perTxt(id))}</span></span>${adm?`<button class="rm" data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')||(adm?'':'<div class="cell muted">—</div>');
+  if(adm)h+=`<div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="${asg.length?'أضف زميلاً آخر…':'اختر زميلاً أو أكثر…'}" autocomplete="off" value="${esc(D.asgQ||'')}"></label><div class="res" id="asgR" hidden></div></div>`;
   h+=`</div>`;
   h+=`<div class="gh"><span>الجدول الزمني والأولوية</span></div><div class="grp">`;
   if(adm)h+=`<div class="cell st"><span>${FIELDS.priority}</span><div class="segf">${Object.entries(PR).map(([k,[l,c]])=>`<button data-pseg="${k}" style="--c:${c}" aria-pressed="${k===(fv(t,'priority')||'medium')}">${l}</button>`).join('')}</div></div>`;
   else h+=`<div class="cell"><span>${FIELDS.priority}</span><span class="v">${cap(PR,t.priority)}</span></div>`;
   h+=cell(t,'start_date','date')+cell(t,'due_date','date');
   if(!adm&&!t.start_date&&!t.due_date)h+=`<div class="cell"><span>المدة</span><span class="v">لم يحددها المدير بعد</span></div>`;
-  h+=`</div><div class="gh"><span>التفاصيل</span></div><div class="grp">${cell(t,'track','text')}${cell(t,'plan_item_no','text')}${cell(t,'coordination_with','text')}${area(t,'description')}${area(t,'expected_output')}${area(t,'closure_criteria')}${area(t,'notes')}</div>`;
+  h+=`</div><div class="gh"><span>التفاصيل</span></div><div class="grp">${cell(t,'track','text')}${cell(t,'coordination_with','text')}${area(t,'description')}${area(t,'expected_output')}${area(t,'closure_criteria')}${area(t,'notes')}</div>`;
   if(adm)h+=`<div class="sact"><button class="btn pri lg" id="fSave">${D.id?'حفظ التغييرات':'إنشاء المهمة'}</button></div>`;
   if(t){
     const canAdd=adm||mine(t),dn=t.subs.filter(s=>s.done).length;
@@ -600,7 +603,7 @@ async function saveFields(force){
   if(get('start_date')&&get('due_date')&&get('due_date')<get('start_date'))return bad('تاريخ النهاية قبل تاريخ البداية');
   const at=nowIso();
   if(!D.id){
-    const id=rid('t'),data={title:'',track:'',plan_item_no:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',...dr,status:'not_started',progress:0,status_at:at,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
+    const id=rid('t'),data={title:'',track:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',...dr,status:'not_started',progress:0,status_at:at,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
     if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).set(data))){toast('تمت إضافة المهمة');D={id,base:clone(data),draft:{},dirty:false};paintSheet()}
     return;
   }
@@ -621,8 +624,8 @@ async function searchPeople(q){
   const known=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])];
   let hits=known.map(id=>({id,name:nm(id)})).filter(p=>!q||p.name.includes(q));
   if(U){const r=await U.search(q);for(const p of r)if(!hits.some(h=>h.id===p.id)){NAMES[p.id]=p;hits.push({id:p.id,name:p.name})}}
-  const sel=D?.draft.assignees??(D?.id?T.get(D.id)?.assignees:[])??[];hits=hits.filter(h=>!sel.includes(h.id)).slice(0,10);
-  box.innerHTML=hits.map(h=>`<button data-asg="${esc(h.id)}">${av(h.id)}<span>${esc(h.name||'عضو في الفريق')}</span></button>`).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
+  const sel=D?.draft.assignees??(D?.id?T.get(D.id)?.assignees:[])??[];hits=hits.slice(0,12);
+  box.innerHTML=hits.map(h=>{const on=sel.includes(h.id);return`<button data-asg="${esc(h.id)}" aria-pressed="${on}">${av(h.id)}<span class="lbl">${esc(h.name||'عضو في الفريق')}</span><span class="chk ${on?'on':''}">${on?ic(I.check):''}</span></button>`}).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
   box.hidden=false;
 }
 
@@ -646,10 +649,10 @@ async function exportXlsx(){
   try{
     if(!window.XLSX){toast('جارٍ تجهيز الملف…');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}
     const V=visible();
-    const rows=V.map((t,i)=>({'#':i+1,'رقم البند':t.plan_item_no||'','المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
+    const rows=V.map((t,i)=>({'#':i+1,'المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
     const logs=V.flatMap(t=>t.log.map(e=>({'المهمة':t.title,'التاريخ':fmtAt(e.at),'بواسطة':nm(e.by),'الحدث':evText(e)})));
     const X=window.XLSX,wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
-    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,8,45,18,12,10,10,22,12,12,8,10,25,30,30,40,30,16].map(w=>({wch:w}));
+    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,45,18,12,10,10,22,12,12,8,10,25,30,30,40,30,16].map(w=>({wch:w}));
     const wl=X.utils.json_to_sheet(logs);wl['!cols']=[45,16,18,60].map(w=>({wch:w}));
     X.utils.book_append_sheet(wb,ws,'المهام');X.utils.book_append_sheet(wb,wl,'سجل النشاط');
     await DL.save({filename:`PMO-tasks-${today()}.xlsx`,data:new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'}))});
@@ -683,7 +686,7 @@ document.addEventListener('click',async e=>{
   if(el.id==='fSave')return saveFields(false);
   if(el.id==='forceSave')return saveFields(true);
   if(el.id==='dropMine'){D={id:D.id,base:clone(T.get(D.id)),draft:{},dirty:false};return paintSheet()}
-  if(d.asg){const a=[...(D.draft.assignees??raw?.assignees??[])];a.push(d.asg);D.draft.assignees=a;D.dirty=true;return paintSheet()}
+  if(d.asg){let a=[...(D.draft.assignees??raw?.assignees??[])];a=a.includes(d.asg)?a.filter(x=>x!==d.asg):[...a,d.asg];D.draft.assignees=a;D.dirty=true;D.closeOk=false;D.asgOpen=true;D.asgQ=$('#asgQ')?.value||'';paintSheet();const q=$('#asgQ');if(q){q.focus();searchPeople(q.value.trim())}return}
   if(d.unasg){D.draft.assignees=(D.draft.assignees??raw?.assignees??[]).filter(x=>x!==d.unasg);D.dirty=true;return paintSheet()}
   if(el.id==='del')return alertBox(`<div class="ab"><h3>حذف المهمة؟</h3><p>سيُحذف «${esc(raw.title)}» وسجل نشاطه نهائياً.</p></div><div class="abtns"><button data-aclose class="b">إلغاء</button><button class="d" id="delOk">حذف</button></div>`);
   if(d.sub){const s=t.subs.find(x=>x.id===d.sub),done=!s.done,at=nowIso();
@@ -730,7 +733,7 @@ document.addEventListener('keydown',e=>{
 });
 $('#scrim').addEventListener('click',closeSheet);
 $('#alert').addEventListener('click',e=>{if(e.target.id==='alert')closeAlert()});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.picker')){const r=$('#asgR');if(r)r.hidden=true}if(!e.target.closest('#pop,#bell'))$('#pop').hidden=true});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.picker')){const r=$('#asgR');if(r)r.hidden=true;if(D){D.asgOpen=false;D.asgQ=''}}if(!e.target.closest('#pop,#bell'))$('#pop').hidden=true});
 // board drag & drop
 let dragId=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.kc');if(c){dragId=c.dataset.id;e.dataTransfer.effectAllowed='move'}});
