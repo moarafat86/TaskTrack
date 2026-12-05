@@ -42,6 +42,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .grow{flex:1}
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
 .seg button{border:0;background:none;border-radius:7px;padding:0 14px;min-height:30px;font-size:14px;font-weight:500;color:var(--ink)}
+#mineSeg button{padding:0 12px}
 .seg button[aria-pressed=true]{background:var(--card2);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
 .srch{position:relative;width:min(260px,40vw)}
 .srch svg{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);color:var(--ink3);width:16px;height:16px}
@@ -235,7 +236,18 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
 .nt .fm{margin-top:2px}
 .alert{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.3)}
 .abox{background:color-mix(in srgb,var(--card2) 92%,transparent);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:16px;width:min(320px,100%);text-align:center;box-shadow:var(--sh2);overflow:hidden;animation:pop .2s ease-out}
-.abox.wide{width:min(480px,100%);text-align:start}
+.abox.wide{width:min(520px,100%);text-align:start;max-height:88vh;display:flex;flex-direction:column}
+.abox .abody{overflow-y:auto;padding:0 14px 6px;flex:1;min-height:0}
+.abox .abody .grp{background:var(--fill2)}.abox .gh{margin-inline:4px}.abox .gf{margin-inline:4px}
+.res.inl{position:static;box-shadow:none;background:none;max-height:216px;padding:0 4px 4px}
+.rolec{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px}
+.rolec button{border:1.5px solid var(--sep);background:var(--card);border-radius:12px;padding:10px 12px;text-align:start;display:flex;flex-direction:column;gap:3px;color:var(--ink);font-size:15px;font-weight:600}
+.rolec button small{font-size:12px;font-weight:400;color:var(--ink2);line-height:1.35}
+.rolec button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.rtag{font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.rtag.m{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.lhr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.banner{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
 @keyframes pop{from{transform:scale(1.08);opacity:0}}
 .abox .ab{padding:20px 18px 16px}.abox h3{margin:0 0 6px;font-size:17px}.abox p{margin:0;font-size:14px;color:var(--ink2)}
 .abtns{display:flex;border-top:.5px solid var(--sep)}.abtns button{flex:1;border:0;background:none;min-height:46px;font-size:17px;color:var(--acc)}
@@ -281,15 +293,17 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
     <h1 class="hello" id="hello">متابعة المهام</h1>
     <div class="sub"><span id="today"></span><span id="sync" class="live wait"><b></b>جارٍ الاتصال…</span></div>
     <div class="widgets" id="widgets"></div>
+    <div id="banner"></div>
   </section>
   <div class="body">
     <nav class="side" id="side" aria-label="القوائم"></nav>
     <main>
       <div class="lh">
         <h2 id="lt">كل المهام</h2>
+        <div class="lhr"><div class="seg" id="mineSeg" role="group" aria-label="نطاق العرض" hidden><button data-mine="1">مهامي فقط</button><button data-mine="0">كل الفريق</button></div>
         <label class="sortw">ترتيب حسب
           <select id="sort"><option value="priority">الأولوية</option><option value="status">الحالة</option><option value="updated">آخر تحديث</option><option value="due">تاريخ النهاية</option></select>
-        </label>
+        </label></div>
       </div>
       <div class="scope" id="tabs" style="margin-bottom:14px" aria-label="الحالات"></div>
       <div id="list"><div class="list empty"><span class="spin"></span></div></div>
@@ -336,10 +350,11 @@ const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'ر�
 let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,name:''};
 const T=new Map(),W=new Map();
 let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
-const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table'};
-try{Object.assign(F,JSON.parse(localStorage.getItem('pmo-f')||'{}'),{q:''})}catch{}
+const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
+let savedMine=false;
+try{const sv=JSON.parse(localStorage.getItem('pmo-f')||'{}');savedMine='mine' in sv;Object.assign(F,sv,{q:''});if(F.scope==='mine'){F.scope='all';F.mine=true;savedMine=true}}catch{}
 if(!['priority','status','updated','due'].includes(F.sort))F.sort='priority';
-const saveF=()=>{try{localStorage.setItem('pmo-f',JSON.stringify({scope:F.scope,sort:F.sort,view:F.view}))}catch{}};
+const saveF=()=>{try{localStorage.setItem('pmo-f',JSON.stringify({scope:F.scope,sort:F.sort,view:F.view,mine:F.mine}))}catch{}};
 
 const nm=id=>!id?'سجل سابق':(NAMES[id]?.name||(id===ME.id?'أنت':'عضو في الفريق'));
 const names=ids=>(ids||[]).map(nm).join('، ')||'—';
@@ -380,6 +395,11 @@ const isLate=t=>t.due_date&&t.status!=='done'&&t.due_date<today();
 const mine=t=>(t.assignees||[]).includes(ME.id);
 const canUpd=t=>!!ME.id&&(ME.admin||mine(t));
 const all=()=>[...T.keys()].map(eff).filter(Boolean);
+const pool=()=>F.mine&&ME.id?all().filter(mine):all();
+const member=id=>{const m=TEAM.members?.[id];return m&&!m.removed?m:null};
+const roleOf=id=>member(id)?.role||'member';
+const ttl=id=>member(id)?.title||'';
+const roster=()=>{const m=TEAM.members||{};return[...new Set([...Object.keys(m),...PEOPLE,...[...T.values()].flatMap(t=>t.assignees||[])])].filter(id=>!m[id]?.removed)};
 
 /* ---------- writes ---------- */
 function writeTask(id,patch,ev){
@@ -437,8 +457,7 @@ function evText(e){
 
 /* ---------- filtering & sorting ---------- */
 function base(){
-  let a=all();const q=F.q.trim().toLowerCase();
-  if(F.scope==='mine')a=a.filter(mine);
+  let a=pool();const q=F.q.trim().toLowerCase();
   if(F.scope==='late')a=a.filter(isLate);
   if(F.scope==='ext')a=a.filter(t=>t.ext.length);
   if(F.track)a=a.filter(t=>(t.track||'بدون مسار')===F.track);
@@ -486,7 +505,7 @@ const ringBtn=t=>`<button class="rg ${t.status==='done'?'done':''}" style="--c:$
 function widget(icon,color,val,label,scope,extra=''){return`<button class="w" ${scope?`data-k="scope" data-v="${scope}"`:''}><span class="wi" style="background:${color}">${ic(icon)}</span><span class="wv" ${extra}>${val}</span><span class="wl">${label}</span></button>`}
 
 function paint(){
-  const A=all(),open=A.filter(t=>t.status!=='done'),done=A.length-open.length,pct=A.length?Math.round(done*100/A.length):0;
+  const A=pool(),open=A.filter(t=>t.status!=='done'),done=A.length-open.length,pct=A.length?Math.round(done*100/A.length):0;
   const late=A.filter(isLate).length,ext=A.filter(t=>t.ext.length).length,inprog=A.filter(t=>t.status==='in_progress').length,hi=open.filter(t=>t.priority==='high').length;
   const C=2*Math.PI*44;
   $('#widgets').innerHTML=`<div class="w ringw"><svg class="ring" viewBox="0 0 104 104" role="img" aria-label="نسبة الإنجاز ${pct}%"><circle class="tr" cx="52" cy="52" r="44"/><circle class="pg" cx="52" cy="52" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 52 52)"/></svg>
@@ -497,24 +516,26 @@ function paint(){
    ${widget(I.alert,late?'var(--red)':'var(--grey)',late,ext?`متأخرة · ${ext} طلب تمديد`:'متأخرة عن موعدها','late',late?'style="color:var(--red)"':'')}`;
   // sidebar
   const cnt=(arr,f)=>arr.reduce((m,t)=>{for(const k of [].concat(f(t)))m[k]=(m[k]||0)+1;return m},{});
-  const tr=cnt(A,t=>t.track||'بدون مسار'),wh=cnt(A,t=>t.assignees||[]);
+  const tr=cnt(A,t=>t.track||'بدون مسار'),wh=cnt(A,t=>t.assignees||[]);if(!F.mine)for(const id of roster())wh[id]??=0;
   const si=(k,v,label,n,lead)=>`<button class="si" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${lead}<span>${esc(label)}</span><span class="n">${n}</span></button>`;
   const sic=(icon,c)=>`<span class="sic" style="background:${c}">${ic(icon)}</span>`;
-  $('#side').innerHTML=`${si('scope','all','كل المهام',A.length,sic(I.tray,'#636366'))}${ME.id?si('scope','mine','مهامي',A.filter(mine).length,sic(I.person,'var(--blue)')):''}${si('scope','late','المتأخرة',late,sic(I.alert,'var(--red)'))}${ME.admin||ext?si('scope','ext','طلبات التمديد',ext,sic(I.cal,'var(--orange)')):''}
+  $('#side').innerHTML=`${si('scope','all','كل المهام',A.length,sic(I.tray,'#636366'))}${si('scope','late','المتأخرة',late,sic(I.alert,'var(--red)'))}${ME.admin||ext?si('scope','ext','طلبات التمديد',ext,sic(I.cal,'var(--orange)')):''}
    <h4>الحالة</h4>${Object.entries(ST).map(([k,[l,c]])=>si('status',k,l,A.filter(t=>t.status===k).length,`<span class="dt" style="background:${c}"></span>`)).join('')}
    <h4>المسارات</h4>${Object.entries(tr).sort().map(([k,n])=>si('track',k,k,n,`<span class="dt" style="background:var(--ink3)"></span>`)).join('')}
-   <h4>الفريق</h4>${Object.entries(wh).map(([k,n])=>si('who',k,nm(k),n,av(k))).join('')}`;
+   <h4>الفريق</h4>${Object.entries(wh).filter(([k])=>!TEAM.members?.[k]?.removed||wh[k]).sort((a,b)=>(roleOf(b[0])==='manager')-(roleOf(a[0])==='manager')||b[1]-a[1]).map(([k,n])=>si('who',k,nm(k),n,av(k))).join('')}`;
   $('#tracks').innerHTML=Object.keys(tr).filter(k=>k!=='بدون مسار').map(k=>`<option value="${esc(k)}">`).join('');
   // header of list
   const B=base(),V=visible();
-  const title=F.track||(F.who?nm(F.who):'')||({all:'كل المهام',mine:'مهامي',late:'المتأخرة',ext:'طلبات التمديد'}[F.scope]);
+  const title=F.track||(F.who?nm(F.who):'')||({all:F.mine?'مهامي':'كل المهام',late:'المتأخرة',ext:'طلبات التمديد'}[F.scope]||'كل المهام');
   $('#lt').innerHTML=`${esc(title)}<small>${V.length}</small>`;
   $('#tabs').innerHTML=[['','الكل',B.length],...Object.entries(ST).map(([k,[l]])=>[k,l,B.filter(t=>t.status===k).length])].map(([k,l,n])=>`<button data-tab="${k}" aria-pressed="${F.status===k}">${l}<small>${n}</small></button>`).join('');
   $('#sort').value=F.sort;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
+  document.querySelectorAll('.tb .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
+  $('#mineSeg').hidden=!ME.id;document.querySelectorAll('#mineSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mine==='1')===F.mine));
+  $('#banner').innerHTML=ME.id&&!ME.admin&&roleOf(ME.id)==='manager'&&member(ME.id)?`<div class="callout banner">${ic(I.alert,'color:var(--orange);flex:none;margin-top:2px')}<div><b>عُيّنت بدور «مدير»</b><br><span style="color:var(--ink2)">لتتمكن من إنشاء المهام وإسنادها، اطلب من مالك الرابط تغيير مشاركتك إلى صلاحية «محرر» من زر Share.</span></div></div>`:'';
   // list
   if(!loaded){}
-  else if(!V.length){$('#list').innerHTML=`<div class="list empty">${ic(I.check)}<b>${A.length?'لا توجد نتائج':'لا توجد مهام بعد'}</b>${A.length?'جرّب تغيير التصفية أو البحث.':ME.admin?'أضف أول مهمة من زر «مهمة جديدة».':'ستظهر المهام هنا عندما يسندها المدير.'}</div>`}
+  else if(!V.length){$('#list').innerHTML=`<div class="list empty">${ic(I.check)}<b>${A.length?'لا توجد نتائج':F.mine?'لا توجد مهام مسندة إليك':'لا توجد مهام بعد'}</b>${A.length?'جرّب تغيير التصفية أو البحث.':F.mine?'اختر «كل الفريق» لعرض مهام الجميع.':ME.admin?'أضف أول مهمة من زر «مهمة جديدة».':'ستظهر المهام هنا عندما يسندها المدير.'}</div>`}
   else if(F.view==='board'){
     $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="lane" data-col="${k}"><h3><i style="background:${c}"></i>${l}<small>${L.length}</small></h3>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}</div>${t.progress&&t.status!=='done'?`<div class="bar"><span style="width:${t.progress}%;background:${c}"></span></div>`:''}<div class="kr">${avs(t.assignees)}${dueHtml(t)}</div></article>`).join('')}</section>`}).join('')}</div>`;
   }else{
@@ -566,7 +587,7 @@ function paintSheet(){
   if(D.conflict)h+=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
   h+=`<div class="gh"><span>${FIELDS.assignees}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp">`;
   const perTxt=id=>{const p=t?.per?.[id];return p?`${ST[p.status]?.[0]||''} · ${p.status==='done'?100:(p.progress??0)}% · ${ago(p.at)}`:(t?'لم يحدّث بعد':'')};
-  h+=asg.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc(perTxt(id))}</span></span>${adm?`<button class="rm" data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')||(adm?'':'<div class="cell muted">—</div>');
+  h+=asg.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([ttl(id),perTxt(id)].filter(Boolean).join(' · '))}</span></span>${adm?`<button class="rm" data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')||(adm?'':'<div class="cell muted">—</div>');
   if(adm)h+=`<div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="${asg.length?'أضف زميلاً آخر…':'اختر زميلاً أو أكثر…'}" autocomplete="off" value="${esc(D.asgQ||'')}"></label><div class="res" id="asgR" hidden></div></div>`;
   h+=`</div>`;
   h+=`<div class="gh"><span>الجدول الزمني والأولوية</span></div><div class="grp">`;
@@ -621,22 +642,54 @@ async function saveFields(force){
 /* ---------- people picker ---------- */
 async function searchPeople(q){
   const box=$('#asgR');if(!box)return;
-  const known=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])];
-  let hits=known.map(id=>({id,name:nm(id)})).filter(p=>!q||p.name.includes(q));
+  const known=[...new Set([...roster(),...all().flatMap(t=>t.assignees||[])])].filter(id=>!TEAM.members?.[id]?.removed);
+  let hits=known.map(id=>({id,name:nm(id)})).filter(p=>!q||p.name.includes(q)||ttl(p.id).includes(q));
   if(U){const r=await U.search(q);for(const p of r)if(!hits.some(h=>h.id===p.id)){NAMES[p.id]=p;hits.push({id:p.id,name:p.name})}}
   const sel=D?.draft.assignees??(D?.id?T.get(D.id)?.assignees:[])??[];hits=hits.slice(0,12);
-  box.innerHTML=hits.map(h=>{const on=sel.includes(h.id);return`<button data-asg="${esc(h.id)}" aria-pressed="${on}">${av(h.id)}<span class="lbl">${esc(h.name||'عضو في الفريق')}</span><span class="chk ${on?'on':''}">${on?ic(I.check):''}</span></button>`}).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
+  box.innerHTML=hits.map(h=>{const on=sel.includes(h.id);return`<button data-asg="${esc(h.id)}" aria-pressed="${on}">${av(h.id)}<span class="lbl">${esc(h.name||'عضو في الفريق')}${ttl(h.id)?`<span class="fm" style="display:block">${esc(ttl(h.id))}</span>`:''}</span><span class="chk ${on?'on':''}">${on?ic(I.check):''}</span></button>`}).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
   box.hidden=false;
 }
 
 /* ---------- alerts & popover ---------- */
 function alertBox(html,wide){const b=$('#abox');b.className='abox'+(wide?' wide':'');b.innerHTML=html;$('#alert').hidden=false}
-function closeAlert(){$('#alert').hidden=true}
-function teamDlg(){
-  const ids=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])];
-  alertBox(`<div class="ab"><h3>الفريق والأدوار</h3><p>من لديه صلاحية «محرر» على الرابط يُنشئ المهام ويسندها. دور «مدير» هنا يستقبل إشعارات كل المهام.</p></div>
-   <div style="padding:0 14px 14px"><div class="grp" style="background:var(--fill2)">${ids.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}</span><select data-role="${esc(id)}" style="flex:none;width:auto;color:var(--acc);font-weight:600">${[['member','عضو فريق'],['manager','مدير']].map(([v,l])=>`<option value="${v}" ${(TEAM.members?.[id]?.role||'member')===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')||'<div class="cell muted">لم يفتح أحد الرابط بعد</div>'}</div></div>
-   <div class="abtns"><button data-aclose>إلغاء</button><button class="b" id="teamSave">حفظ</button></div>`,true);
+function closeAlert(){$('#alert').hidden=true;TM=null}
+const ROLES={member:['عضو فريق','يرى كل المهام ويحدّث حالة مهامه فقط.','«مساهم»'],manager:['مدير','ينشئ المهام ويسندها ويحدد المواعيد ويعتمد التمديد.','«محرر»']};
+let TM=null;
+function teamDlg(){TM={pick:null,role:'member',title:'',q:''};paintTeam();setTimeout(()=>$('#tmQ')?.focus(),60)}
+function paintTeam(){
+  if(!TM)return;
+  const ids=roster().sort((a,b)=>(roleOf(b)==='manager')-(roleOf(a)==='manager')||nm(a).localeCompare(nm(b),'ar'));
+  const sc=$('#abox .abody')?.scrollTop||0;
+  const pick=TM.pick;
+  let h=`<div class="ab"><h3>الفريق والصلاحيات</h3><p>أضف زميلاً من دليل الشركة وحدّد دوره. كل عضو يرى المهام كلها ويحدّث مهامه فقط.</p></div><div class="abody">
+   <div class="gh"><span>إضافة عضو جديد</span></div><div class="grp">`;
+  if(pick)h+=`<div class="cell">${av(pick)}<span class="lbl">${esc(nm(pick))}${member(pick)?' <span class="fm">— موجود في الفريق</span>':''}</span><button class="rm" id="tmUnpick" aria-label="اختيار شخص آخر">${ic(I.x,'width:14px;height:14px')}</button></div>`;
+  else h+=`<label class="cell addc"><span class="plus">${ic(I.person)}</span><input id="tmQ" type="text" placeholder="ابحث بالاسم أو البريد الإلكتروني" autocomplete="off" value="${esc(TM.q)}"></label><div class="res inl" id="tmR" hidden></div>`;
+  h+=`<div class="cell st" style="padding:0"><span style="padding:10px 16px 0">الصلاحية</span><div class="rolec">${Object.entries(ROLES).map(([k,[l,d]])=>`<button data-trole="${k}" aria-pressed="${TM.role===k}">${l}<small>${d}</small></button>`).join('')}</div></div>
+   <label class="cell"><span>المسمى الوظيفي</span><input id="tmTitle" type="text" placeholder="اختياري" value="${esc(TM.title)}"></label></div>
+   <div class="gf">بعد الإضافة شارك الرابط معه من زر Share بصلاحية ${ROLES[TM.role][2]}.</div>
+   <div class="sact" style="margin:12px 0 0"><button class="btn pri lg" id="tmAdd" ${pick?'':'disabled'}>${pick&&member(pick)?'تحديث العضو':'إضافة إلى الفريق'}</button></div>
+   <div class="gh"><span>أعضاء الفريق</span><span>${ids.length}</span></div><div class="grp">`;
+  h+=ids.map(id=>{const m=member(id),r=roleOf(id);return`<div class="cell">${av(id)}<span class="lbl" style="flex:1;min-width:0">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([m?.title,id===ME.id&&ME.owner?'مالك الرابط':'',PEOPLE.has(id)||id===ME.id?'':'لم يفتح الرابط بعد'].filter(Boolean).join(' · ')||'—')}</span></span><select data-role="${esc(id)}" aria-label="دور ${esc(nm(id))}" style="flex:none;width:auto;color:var(--acc);font-weight:600;font-size:15px">${Object.entries(ROLES).map(([k,[l]])=>`<option value="${k}" ${r===k?'selected':''}>${l}</option>`).join('')}</select>${id===ME.id?'':`<button class="rm" data-tmrm="${esc(id)}" aria-label="إزالة ${esc(nm(id))} من الفريق">${ic(I.trash,'width:16px;height:16px')}</button>`}</div>`}).join('')||'<div class="cell muted">لم يُضف أحد بعد</div>';
+  h+=`</div><div class="gf" style="margin-bottom:12px">«مدير» يحتاج مشاركة بصلاحية «محرر»، و«عضو فريق» بصلاحية «مساهم». الإزالة تُخرجه من القوائم ولا تحذف مهامه أو سجلّه.</div></div>
+   <div class="abtns"><button class="b" data-aclose>تم</button></div>`;
+  alertBox(h,true);const ab=$('#abox .abody');if(ab)ab.scrollTop=sc;
+}
+async function teamWrite(fn,msg){
+  const ref=db.doc('config/team');
+  const ok=await queue('config/team',async()=>{const s=await ref.get();const m=clone(s.exists?s.data().members:{});fn(m);await ref.set({members:m})});
+  if(ok&&msg)toast(msg);return ok;
+}
+async function searchTeam(q){
+  const box=$('#tmR');if(!box)return;
+  if(!q){box.hidden=true;return}
+  let hits=[];
+  const loc=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])].filter(id=>nm(id).includes(q));
+  hits=loc.map(id=>({id,name:nm(id)}));
+  if(U){try{const r=await U.search(q);for(const p of r){NAMES[p.id]={...NAMES[p.id],...p};if(!hits.some(h=>h.id===p.id))hits.push({id:p.id,name:p.name})}}catch{}}
+  if($('#tmQ')?.value.trim()!==q)return;
+  box.innerHTML=hits.slice(0,8).map(h=>`<button data-tmpick="${esc(h.id)}">${av(h.id)}<span class="lbl">${esc(h.name||'زميل')}${NAMES[h.id]?.email?`<span class="fm" style="display:block">${esc(NAMES[h.id].email)}</span>`:''}</span>${member(h.id)?`<span class="rtag ${roleOf(h.id)==='manager'?'m':''}">${ROLES[roleOf(h.id)][0]}</span>`:''}</button>`).join('')||'<div class="fm" style="padding:12px">لا نتائج في دليل الشركة. تأكد من الاسم أو البريد.</div>';
+  box.hidden=false;
 }
 function paintPop(){
   const N=notes();
@@ -667,7 +720,7 @@ document.addEventListener('click',async e=>{
   if(d.ring)return ringToggle(d.ring);
   if(d.k){F[d.k]=F[d.k]===d.v&&d.k!=='scope'?'':d.v;saveF();paint();if(innerWidth<900)$('#lt').scrollIntoView({behavior:'smooth',block:'start'});return}
   if('tab'in d){F.status=d.tab;return paint()}
-  if(d.v&&el.closest('.seg')){F.view=d.v;saveF();return paint()}
+  if(d.v&&el.closest('.tb .seg')){F.view=d.v;saveF();return paint()}
   if('close'in d)return closeSheet();
   if('aclose'in d)return closeAlert();
   if(el.id==='newBtn')return newTask();
@@ -675,7 +728,15 @@ document.addEventListener('click',async e=>{
   if(el.id==='xls')return exportXlsx();
   if(el.id==='bell'){const p=$('#pop');p.hidden=!p.hidden;if(!p.hidden)paintPop();return}
   if(el.id==='seen'){SEEN=nowIso();lastNotes=0;await queue('me',()=>db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}));$('#pop').hidden=true;return paint()}
-  if(el.id==='teamSave'){const m=clone(TEAM.members);document.querySelectorAll('[data-role]').forEach(s=>{m[s.dataset.role]={...(m[s.dataset.role]||{}),role:s.value}});if(await queue('config/team',()=>db.doc('config/team').set({members:m}))){toast('تم الحفظ');closeAlert()}return}
+  if(d.mine){F.mine=d.mine==='1';saveF();return paint()}
+  if(d.tmpick){TM.pick=d.tmpick;const m=member(d.tmpick);if(m){TM.role=m.role||'member';TM.title=m.title||''}TM.q='';return paintTeam()}
+  if(el.id==='tmUnpick'){TM.pick=null;paintTeam();return $('#tmQ')?.focus()}
+  if(d.trole){TM.role=d.trole;TM.title=$('#tmTitle')?.value??TM.title;return paintTeam()}
+  if(el.id==='tmAdd'&&TM?.pick){const id=TM.pick,role=TM.role,title=($('#tmTitle')?.value||'').trim(),was=!!member(id),nmv=nm(id);
+    if(await teamWrite(m=>{m[id]={...(m[id]||{}),role,title,removed:false,...(was?{}:{added:nowIso(),by:ME.id})}},was?'تم تحديث '+nmv:`أُضيف ${nmv} بدور «${ROLES[role][0]}»`)){TM={pick:null,role:'member',title:'',q:''};paintTeam()}return}
+  if(d.tmrm){const id=d.tmrm;return alertBox(`<div class="ab"><h3>إزالة ${esc(nm(id))} من الفريق؟</h3><p>لن يظهر في قوائم الإسناد، وتبقى مهامه وسجلّه كما هي. لإيقاف وصوله للرابط ألغِ مشاركته من زر Share.</p></div><div class="abtns"><button id="tmBack" class="b">إلغاء</button><button class="d" data-tmrmok="${esc(id)}">إزالة</button></div>`)}
+  if(el.id==='tmBack')return paintTeam();
+  if(d.tmrmok){const id=d.tmrmok,n=nm(id);await teamWrite(m=>{m[id]={...(m[id]||{}),removed:true,removed_at:nowIso()}},'أُزيل '+n+' من الفريق');return paintTeam()}
   if(el.id==='delOk'){const id=D?.id;closeAlert();if(id&&await queue('tasks/'+id,()=>db.doc('tasks/'+id).delete())){D=null;$('#sheet').hidden=$('#scrim').hidden=true;toast('تم حذف المهمة')}return}
   if(!D)return;
   const t=D.id?eff(D.id):null,raw=D.id?T.get(D.id):null;
@@ -710,6 +771,7 @@ document.addEventListener('change',async e=>{
   const el=e.target;
   if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
   if(el.id==='sort'){F.sort=el.value;saveF();return paint()}
+  if(el.dataset.role){const id=el.dataset.role,role=el.value;await teamWrite(m=>{m[id]={...(m[id]||{}),role,removed:false}},`${nm(id)}: ${ROLES[role][0]}`);return}
   if(el.dataset.st){const t=eff(el.dataset.st);return setStatus(t.id,el.value,el.value==='done'?100:t.raw,'')}
   if(el.id==='fileIn'&&el.files[0]&&D){const f=el.files[0];toast('جارٍ رفع الملف…');
     try{const a=await AS.upload(f);const ent={id:a.id,name:f.name,size:a.sizeBytes,by:ME.id,at:nowIso()};const raw=T.get(D.id);
@@ -722,12 +784,15 @@ document.addEventListener('input',e=>{
   if(el.id==='uPr'){$('#uPv').textContent=el.value+'%';D.upr=el.value;D.busy=true;return}
   if(el.id==='uNote'){D.unote=el.value;D.busy=true;return}
   if(el.id==='asgQ')return searchPeople(el.value.trim());
+  if(el.id==='tmQ'){TM.q=el.value;clearTimeout(searchTeam.h);const q=el.value.trim();searchTeam.h=setTimeout(()=>searchTeam(q),180);return}
+  if(el.id==='tmTitle'){TM.title=el.value;return}
   if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
   if(D&&el.matches('#subT,#extD,#extR'))D.busy=true;
 });
 document.addEventListener('focusin',e=>{if(e.target.id==='asgQ')searchPeople('')});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='subT'){e.preventDefault();return addSub()}
+  if(e.key==='Enter'&&e.target.id==='tmTitle'){e.preventDefault();return $('#tmAdd')?.click()}
   if(e.key==='Escape'){if(!$('#alert').hidden)closeAlert();else if(!$('#pop').hidden)$('#pop').hidden=true;else if(D)closeSheet()}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}
 });
@@ -754,12 +819,12 @@ greet();paint();
   [db,U]=await Promise.all([C.use('db'),C.use('user')]);
   if(!db){setSync('err','غير متصل');$('#list').innerHTML=`<div class="list empty">${ic(I.person)}<b>سجّل الدخول إلى Claude</b>ثم افتح الرابط مرة أخرى لعرض المهام.</div>`;return}
   if(U){const m=await U.me();ME={id:m.id,admin:!!m.canEdit,owner:!!m.isOwner,name:m.name||''};greet();$('#meAv').innerHTML=`<img class="av me" src="${esc(m.avatarUrl)}" alt="" title="${esc(m.name||'')}${ME.admin?' · صلاحية الإدارة':''}">`}
-  $('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin;$('#bell').hidden=!ME.id;
+  $('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin;if(ME.id&&!ME.admin&&!savedMine)F.mine=true;$('#bell').hidden=!ME.id;
   const timer=setTimeout(()=>{if(!loaded){setSync('err','تعذّر الوصول للبيانات');$('#list').innerHTML=`<div class="list empty">${ic(I.alert)}<b>تعذّر تحميل المهام</b>تحقق من الاتصال، وستظهر المهام تلقائياً عند عودته.</div>`}},10000);
   db.collection('tasks').onSnapshot(s=>{T.clear();for(const d of s.docs)T.set(d.id,d.data());if(!s.metadata.fromCache){clearTimeout(timer);setSync('','متصل · يتحدّث لحظياً')}loaded=true;refresh()},err=>{clearTimeout(timer);setSync('err','انقطع الاتصال');console.warn(err)});
   db.collection('work').onSnapshot(s=>{W.clear();for(const d of s.docs)W.set(d.id,d.data().tasks||{});refresh()},()=>{});
   db.collection('people').onSnapshot(s=>{PEOPLE=new Set(s.docs.map(d=>d.id));refresh()},()=>{});
-  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};refresh()},()=>{});
+  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};refresh();if(TM&&!$('#alert').hidden&&$('#abox .abody')&&document.activeElement?.id!=='tmQ'&&document.activeElement?.id!=='tmTitle')paintTeam()},()=>{});
   if(ME.id){
     db.doc(`data/users/${ME.id}/state`).get().then(s=>{if(s.exists)SEEN=s.data().seen||'';else{SEEN=nowIso();db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}).catch(()=>{})}refresh()}).catch(()=>{SEEN=nowIso()});
     db.doc('people/'+ME.id).get().then(s=>{if(!s.exists)db.doc('people/'+ME.id).set({joined:nowIso()}).catch(()=>{})}).catch(()=>{});
