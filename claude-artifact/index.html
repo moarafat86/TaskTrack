@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة مهام PMO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a working control room for a small PMO team — calm, exact, no decoration.
+   IDEA: the operations board on the office wall: one big readout, strips of counts, the live list.
+   PICTURE: the task table / kanban itself, directly under a compact header and readout strip.
+   COLOUR and TYPE: steel panel, black ink, white sheets, alarm red only for late work; IBM Plex Sans Arabic.
+   LAYOUT: header band, readout strip, filter rail on the right, list in the middle, detail drawer from the left. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#fff,#1e2226);--steel:light-dark(#d5dbe0,#262c31);
+ --ink:light-dark(#111417,#eef1f3);--mute:light-dark(#56616b,#9aa5ae);--line:light-dark(#d9dee2,#343b42);
+ --soft:light-dark(#f5f7f8,#23282d);--red:#e8251a;--acc:light-dark(#111417,#eef1f3);--acc-ink:light-dark(#fff,#111417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+.top{background:var(--steel);padding:14px max(3vw,14px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0;font-weight:700}
+.sync{font-size:13px;color:var(--mute)}.sync b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2b8a3e;margin-inline-end:6px}
+.sync.err b{background:var(--red)}.sync.wait b{background:#e0a800}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=search],input[type=text],input[type=date],input[type=number],select,textarea{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;font-size:16px;width:100%}
+textarea{resize:vertical}
+#q{width:min(320px,70vw)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.bell{position:relative}.bell i{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--red);color:#fff;font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.me{font-size:14px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.kpis>div{background:var(--panel);padding:16px 20px}
+.kpis .big{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.kv{font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.kl{font-size:14px;color:var(--mute)}
+.kpis .alarm .kv{color:var(--red)}
+.meter{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.meter span{display:block;height:100%;background:#2b8a3e}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;padding:20px max(3vw,14px) 60px;max-width:1500px;margin:auto}
+aside h3{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:600}aside h3:first-child{margin-top:0}
+.fl{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:7px 10px;border-radius:8px;text-align:start;min-height:38px;font-size:15px}
+.fl:hover{background:var(--panel)}.fl[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.fl small{font-variant-numeric:tabular-nums;opacity:.75}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:600;white-space:nowrap;min-height:40px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.sort select{width:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.tlink{border:0;background:none;padding:0;font-weight:600;text-align:start;font-size:15px;line-height:1.4}
+.tlink:hover{text-decoration:underline}
+.sub{font-size:13px;color:var(--mute);margin-top:2px}
+tr.done td,.kc.done{opacity:.55}tr.done .tlink,.kc.done .tlink{text-decoration:line-through}
+tr.late td:first-child{box-shadow:inset -3px 0 0 var(--red)}
+.late-t{color:var(--red);font-size:13px;font-weight:600;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid}
+.stsel{width:auto;min-height:34px;padding:2px 8px;font-size:14px;font-weight:600;border-width:1px 1px 1px 4px}
+.who{display:flex;flex-wrap:wrap;gap:4px}.who span{background:var(--soft);border-radius:6px;padding:1px 8px;font-size:13px;white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.col{background:var(--steel);border-radius:10px;padding:10px;min-height:60vh;scroll-snap-align:start}
+.col.over{outline:2px dashed var(--acc)}
+.col h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.kc{background:var(--panel);border-radius:8px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line)}
+.kc[draggable=true]{cursor:grab}.kc.late{border-inline-start:4px solid var(--red)}
+.kc .row{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.prog{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}.prog span{display:block;height:100%}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.notice{background:light-dark(#fff4d6,#3a3216);border:1px solid #e0a800;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex}
+.drawer[hidden],.dlg[hidden],.pop[hidden]{display:none}
+.dpanel{background:var(--bg);width:min(620px,100%);height:100%;overflow-y:auto;margin-inline-start:auto;box-shadow:0 0 30px rgba(0,0,0,.25);animation:slide .18s ease-out}
+@keyframes slide{from{transform:translateX(-30px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.dpanel{animation:none}}
+.dhead{position:sticky;top:0;background:var(--steel);padding:14px 18px;display:flex;gap:10px;align-items:flex-start;z-index:2}
+.dhead h2{font-size:21px;margin:0;line-height:1.3;flex:1}
+.dhead input{font-size:18px;font-weight:600;flex:1}
+.x{border:0;background:none;font-size:26px;line-height:1;min-width:44px;min-height:44px}
+.sec{background:var(--panel);margin:12px 14px;border-radius:10px;border:1px solid var(--line);padding:14px 16px}
+.sec h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:13px;color:var(--mute);font-weight:600}
+.full{grid-column:1/-1}
+dl{margin:0}.ro dt{font-size:13px;color:var(--mute);font-weight:600}.ro dd{margin:0 0 4px;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.chip button{border:0;background:none;min-width:26px;min-height:26px;font-size:16px;line-height:1}
+.picker{position:relative}
+.res{position:absolute;inset-inline:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:5;max-height:220px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.res button{display:block;width:100%;text-align:start;border:0;background:none;padding:9px 12px;min-height:40px}.res button:hover{background:var(--soft)}
+.li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.li input[type=checkbox]{width:20px;height:20px}.li .grow{flex:1}.li.done .grow{text-decoration:line-through;color:var(--mute)}
+.li .rm{border:0;background:none;color:var(--mute);min-width:32px;min-height:32px}
+.add{display:flex;gap:8px;margin-top:8px}
+.log{list-style:none;margin:0;padding:0}.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.log li:last-child{border:0}
+.log time{color:var(--mute);font-size:13px;display:block}
+.warn{background:light-dark(#fde8e7,#3a1a18);border:1px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:grid;place-items:center;padding:16px}
+.dbox{background:var(--panel);border-radius:12px;padding:20px;width:min(560px,100%);max-height:90vh;overflow-y:auto}
+.dbox h3{margin:0 0 10px}
+.pop{position:fixed;top:64px;inset-inline-end:max(3vw,14px);width:min(420px,calc(100vw - 28px));max-height:70vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:25}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600}
+.pop button.n{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 14px;font-size:14px}
+.pop button.n.new{background:light-dark(#eef4ff,#1d2633)}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:var(--acc-ink);padding:10px 18px;border-radius:8px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}.toast.bad{background:var(--red);color:#fff}
+.hint{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap}aside h3{display:none}aside .fl{flex:none;width:auto;white-space:nowrap;background:var(--panel);gap:8px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .big{grid-column:1/-1}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}
+ #q{width:100%}.tools{width:100%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>متابعة مهام PMO</h1><span id="sync" class="sync wait"><b></b>جارٍ الاتصال…</span></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث في كل حقول المهام" aria-label="بحث">
+    <div class="seg" role="group" aria-label="طريقة العرض"><button data-v="table" aria-pressed="true">جدول</button><button data-v="board" aria-pressed="false">كانبان</button></div>
+    <button id="xls" class="btn" hidden>تصدير Excel</button>
+    <button id="teamBtn" class="btn" hidden>الفريق</button>
+    <button id="bell" class="btn bell" aria-label="الإشعارات" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>الإشعارات<i id="bellN" hidden></i></button>
+    <button id="newBtn" class="btn primary" hidden>+ مهمة جديدة</button>
+    <span id="meChip" class="me"></span>
+  </div>
+</header>
+<section class="kpis" id="kpis" aria-label="المؤشرات"></section>
+<div class="layout">
+  <aside id="side" aria-label="التصفية"></aside>
+  <main>
+    <div class="bar">
+      <nav id="tabs" class="tabs" aria-label="الحالات"></nav>
+      <label class="sort">ترتيب حسب
+        <select id="sort"><option value="priority">الأولوية</option><option value="status">الحالة</option><option value="updated">آخر تحديث</option><option value="plan">رقم البند</option><option value="due">تاريخ النهاية</option></select>
+      </label>
+    </div>
+    <div id="notice"></div>
+    <div id="list"><div class="card empty">جارٍ تحميل المهام…</div></div>
+  </main>
+</div>
+<div id="drawer" class="drawer" hidden><div class="dpanel" role="dialog" aria-modal="true" aria-label="تفاصيل المهمة" id="dpanel"></div></div>
+<div id="dlg" class="dlg" hidden><div class="dbox" id="dbox" role="dialog" aria-modal="true"></div></div>
+<div id="pop" class="pop" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<datalist id="tracks"></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowIso=()=>new Date().toISOString();
+const fmtAt=s=>{if(!s)return'—';if(s.length<=10)return s;const d=new Date(s);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const dayOf=s=>s?(s.length<=10?s:fmtAt(s).slice(0,10)):'';
+const daysBetween=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o??{}));
+const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+
+const ST={not_started:['لم تبدأ','#7d8790'],in_progress:['قيد التنفيذ','#1f6feb'],on_hold:['متوقفة','#e8590c'],done:['مكتملة','#2b8a3e']};
+const PR={high:['عالية','#c2410c'],medium:['متوسطة','#b8860b'],low:['منخفضة','#868e96']};
+const PRANK={high:0,medium:1,low:2},SRANK={in_progress:0,not_started:1,on_hold:2,done:3};
+const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند في الخطة',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات'};
+
+let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false};
+const T=new Map(),W=new Map();
+let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
+const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table'};
+try{Object.assign(F,JSON.parse(localStorage.getItem('pmo-f')||'{}'),{q:''})}catch{}
+const saveF=()=>{try{localStorage.setItem('pmo-f',JSON.stringify({scope:F.scope,sort:F.sort,view:F.view}))}catch{}};
+
+const nm=id=>!id?'سجل سابق':(NAMES[id]?.name||(id===ME.id?'أنت':'عضو في الفريق'));
+const names=ids=>(ids||[]).map(nm).join('، ')||'—';
+const roleOf=id=>TEAM.members?.[id]?.role==='manager'?'مدير':'عضو فريق';
+
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='toast',3200)}
+function errMsg(e){const c=e?.code;if(c==='invalid_argument')return'لا تملك صلاحية هذا التعديل.';if(c==='quota_exceeded')return'امتلأت مساحة التخزين.';if(c==='resource_exhausted')return'طلبات كثيرة، حاول بعد لحظة.';return'تعذّر الحفظ، حاول مرة أخرى.'}
+const Q=new Map();
+function queue(k,fn){const p=(Q.get(k)||Promise.resolve()).then(fn,fn);const r=p.then(()=>true,e=>{console.warn(e);toast(errMsg(e),true);return false});Q.set(k,r);return r}
+
+/* ---------- merged view of a task: manager's doc + each assignee's own updates ---------- */
+function eff(id){
+  const t=T.get(id);if(!t)return null;
+  let status=t.status||'not_started',progress=t.progress||0,sAt=t.status_at||t.created_at||'',sBy=t.status_by||null,upd=t.updated_at||t.created_at||'';
+  const log=(t.log||[]).map(e=>({...e})),subs=(t.subtasks||[]).map(s=>({...s,src:'t'})),files=(t.files||[]).map(f=>({...f,src:'t'})),ext=[];
+  for(const uid of t.assignees||[]){
+    const w=W.get(uid)?.[id];if(!w)continue;
+    if((w.at||'')>upd)upd=w.at;
+    if(w.status&&ST[w.status]&&(w.s_at||'')>sAt){status=w.status;progress=w.progress??progress;sAt=w.s_at;sBy=uid}
+    for(const s of subs){const d=w.subDone?.[s.id];if(d&&(d.at||'')>(s.at||'')){s.done=d.done;s.at=d.at}}
+    for(const s of w.subs||[])subs.push({...s,src:uid});
+    for(const f of w.files||[])files.push({...f,src:uid});
+    for(const e of w.log||[])log.push({...e,by:uid});
+    if(w.ext&&(w.ext.at||'')>(t.extRes?.[uid]?.at||''))ext.push({uid,...w.ext});
+  }
+  log.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  if(!ST[status])status='not_started';
+  return {...t,id,status,progress:status==='done'?100:Math.max(0,Math.min(100,+progress||0)),sAt,sBy,upd,log,subs,files,ext};
+}
+const isLate=t=>t.due_date&&t.status!=='done'&&t.due_date<today();
+const mine=t=>(t.assignees||[]).includes(ME.id);
+const canUpd=t=>!!ME.id&&(ME.admin||mine(t));
+const all=()=>[...T.keys()].map(eff).filter(Boolean);
+
+/* ---------- writes ---------- */
+function writeTask(id,patch,ev){
+  const t=T.get(id);const at=nowIso();
+  const log=[...(t?.log||[]),...ev.map(e=>({at,by:ME.id,...e}))].slice(-150);
+  return queue('tasks/'+id,()=>db.doc('tasks/'+id).update({...patch,log,updated_at:at,updated_by:ME.id}));
+}
+function writeWork(id,patch,ev){
+  const at=nowIso();const ref=db.doc('work/'+ME.id);
+  return queue(ref.path,async()=>{
+    const s=await ref.get();const cur=(s.exists?s.data().tasks?.[id]:null)||{};
+    const entry={...patch,at,log:[...(cur.log||[]),...ev.map(e=>({at,...e}))].slice(-40)};
+    if(s.exists)await ref.update({tasks:{[id]:entry}});else await ref.set({tasks:{[id]:entry}});
+  });
+}
+async function setStatus(id,status,progress,note){
+  const t=eff(id);if(!t||!canUpd(t))return;
+  progress=status==='done'?100:Math.max(0,Math.min(100,Math.round(+progress||0)));
+  const ev=[];
+  if(status!==t.status)ev.push({k:'status',v:status});
+  if(progress!==t.progress&&status!=='done')ev.push({k:'progress',v:progress});
+  if(note)ev.push({k:'note',t:note});
+  if(!ev.length)return toast('لم يتغير شيء.');
+  const at=nowIso();
+  const ok=ME.admin?await writeTask(id,{status,progress,status_at:at,status_by:ME.id},ev):await writeWork(id,{status,progress,s_at:at},ev);
+  if(ok)toast('تم حفظ التحديث.');
+}
+
+/* ---------- activity text (names resolved at display time) ---------- */
+function evText(e){
+  switch(e.k){
+    case'create':return'أضاف المهمة وأسندها إلى '+names(e.ids);
+    case'status':return'غيّر الحالة إلى «'+(ST[e.v]?.[0]||e.v)+'»';
+    case'progress':return'حدّث نسبة الإنجاز إلى '+e.v+'%';
+    case'priority':return'غيّر الأولوية إلى «'+(PR[e.v]?.[0]||e.v)+'»';
+    case'note':return'ملاحظة: '+e.t;
+    case'edit':return'عدّل: '+(e.f||[]).map(k=>FIELDS[k]||k).join('، ');
+    case'assign':return[e.add?.length?'أسند المهمة إلى '+names(e.add):'',e.rm?.length?'أزال '+names(e.rm):''].filter(Boolean).join(' · ');
+    case'dates':return'حدّد المدة: من '+(e.s||'—')+' إلى '+(e.d||'—');
+    case'subadd':return'أضاف مهمة فرعية: '+e.t;
+    case'sub':return(e.done?'أنجز':'أعاد فتح')+' المهمة الفرعية: '+e.t;
+    case'file':return'أرفق ملفاً: '+e.n;
+    case'ext':return'طلب تمديد الموعد إلى '+e.due+(e.t?' — '+e.t:'');
+    case'extres':return(e.ok?'وافق على تمديد الموعد إلى '+e.due:'رفض طلب التمديد')+' ('+nm(e.u)+')';
+    case'legacy':return e.t;
+    default:return'تحديث';
+  }
+}
+
+/* ---------- filtering & sorting ---------- */
+function base(){
+  let a=all();const q=F.q.trim().toLowerCase();
+  if(F.scope==='mine')a=a.filter(mine);
+  if(F.scope==='late')a=a.filter(isLate);
+  if(F.scope==='ext')a=a.filter(t=>t.ext.length);
+  if(F.track)a=a.filter(t=>(t.track||'بدون مسار')===F.track);
+  if(F.who)a=a.filter(t=>(t.assignees||[]).includes(F.who));
+  if(q)a=a.filter(t=>[t.title,t.track,t.plan_item_no,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
+  return a;
+}
+const num=v=>{const n=parseFloat(v);return isNaN(n)?1e9:n};
+const SORTS={
+  priority:(a,b)=>(a.status==='done')-(b.status==='done')||PRANK[a.priority]-PRANK[b.priority]||(a.due_date||'9999').localeCompare(b.due_date||'9999'),
+  status:(a,b)=>SRANK[a.status]-SRANK[b.status]||PRANK[a.priority]-PRANK[b.priority],
+  updated:(a,b)=>(b.upd||'').localeCompare(a.upd||''),
+  plan:(a,b)=>num(a.plan_item_no)-num(b.plan_item_no),
+  due:(a,b)=>(a.status==='done')-(b.status==='done')||(a.due_date||'9999').localeCompare(b.due_date||'9999')};
+function visible(){let a=base();if(F.status)a=a.filter(t=>t.status===F.status);return a.sort(SORTS[F.sort]||SORTS.priority)}
+
+/* ---------- notifications (in-page) ---------- */
+function notes(){
+  if(!ME.id||SEEN===null)return[];
+  const mgr=TEAM.members?.[ME.id]?.role==='manager';const out=[];
+  for(const t of all()){
+    const rel=mgr||mine(t)||t.created_by===ME.id;
+    for(const e of t.log){
+      if(!e.by||e.by===ME.id||(e.at||'')<=SEEN)continue;
+      const toMe=(e.k==='create'&&(e.ids||[]).includes(ME.id))||(e.k==='assign'&&(e.add||[]).includes(ME.id));
+      if(rel||toMe)out.push({t,e,toMe});
+    }
+  }
+  return out.sort((a,b)=>b.e.at.localeCompare(a.e.at)).slice(0,40);
+}
+
+/* ---------- render ---------- */
+const pill=(map,v)=>{const[l,c]=map[v]||['—','#888'];return`<span class="pill" style="color:${c};border-color:${c}55;background:${c}14"><span class="dot" style="background:${c};margin:0"></span>${l}</span>`};
+const who=t=>`<div class="who">${(t.assignees||[]).map(id=>`<span>${esc(nm(id))}</span>`).join('')||'<span>—</span>'}</div>`;
+function due(t){
+  if(!t.due_date)return'<span class="hint">غير محدد</span>';
+  let x='';if(t.status!=='done'){const d=daysBetween(today(),t.due_date);x=d<0?`<div class="late-t">متأخرة ${-d} يوم</div>`:d===0?'<div class="late-t" style="color:#b8860b">اليوم</div>':d<=3?`<div class="hint">بعد ${d} يوم</div>`:''}
+  return`<span style="white-space:nowrap">${esc(t.due_date)}</span>${x}`;
+}
+function stCell(t){
+  if(!canUpd(t))return pill(ST,t.status);
+  const c=ST[t.status][1];
+  return`<select class="stsel" data-st="${esc(t.id)}" style="border-color:${c};color:${c}" aria-label="الحالة">${Object.entries(ST).map(([k,[l]])=>`<option value="${k}" ${k===t.status?'selected':''}>${l}</option>`).join('')}</select>`;
+}
+function paint(){
+  const A=all(),open=A.filter(t=>t.status!=='done'),done=A.length-open.length,pct=A.length?Math.round(done*100/A.length):0;
+  const late=A.filter(isLate).length,ext=A.filter(t=>t.ext.length).length;
+  $('#kpis').innerHTML=`<div class="big"><div><span class="kv">${pct}%</span> <span class="kl">نسبة الإنجاز — ${done} من ${A.length} مكتملة</span></div><div class="meter"><span style="width:${pct}%"></span></div></div>
+   <div><div class="kv">${A.length}</div><div class="kl">إجمالي المهام</div></div>
+   <div><div class="kv" style="color:#1f6feb">${A.filter(t=>t.status==='in_progress').length}</div><div class="kl">قيد التنفيذ</div></div>
+   <div><div class="kv" style="color:#c2410c">${open.filter(t=>t.priority==='high').length}</div><div class="kl">عالية الأولوية مفتوحة</div></div>
+   <div class="${late?'alarm':''}"><div class="kv">${late}</div><div class="kl">متأخرة عن موعدها${ext?` · ${ext} طلب تمديد`:''}</div></div>`;
+  // sidebar
+  const cnt=(arr,f)=>arr.reduce((m,t)=>{for(const k of [].concat(f(t)))m[k]=(m[k]||0)+1;return m},{});
+  const tr=cnt(A,t=>t.track||'بدون مسار'),wh=cnt(A,t=>t.assignees||[]);
+  const fb=(k,v,label,n,dot)=>`<button class="fl" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}"><span>${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(label)}</span><small>${n}</small></button>`;
+  $('#side').innerHTML=`<h3>العرض</h3>${fb('scope','all','كل المهام',A.length)}${ME.id?fb('scope','mine','مهامي',A.filter(mine).length):''}${fb('scope','late','المتأخرة',late,late?'#e8251a':'')}${ME.admin||ext?fb('scope','ext','طلبات التمديد',ext):''}
+   <h3>الحالة</h3>${Object.entries(ST).map(([k,[l,c]])=>fb('status',k,l,A.filter(t=>t.status===k).length,c)).join('')}
+   <h3>المسار</h3>${Object.entries(tr).sort().map(([k,n])=>fb('track',k,k,n)).join('')||'<div class="hint">—</div>'}
+   <h3>المسؤول</h3>${Object.entries(wh).map(([k,n])=>fb('who',k,nm(k),n)).join('')||'<div class="hint">—</div>'}`;
+  $('#tracks').innerHTML=Object.keys(tr).filter(k=>k!=='بدون مسار').map(k=>`<option value="${esc(k)}">`).join('');
+  // tabs
+  const B=base();
+  $('#tabs').innerHTML=[['','الكل',B.length],...Object.entries(ST).map(([k,[l]])=>[k,l,B.filter(t=>t.status===k).length])].map(([k,l,n])=>`<button data-tab="${k}" aria-pressed="${F.status===k}">${l} <small>${n}</small></button>`).join('');
+  $('#sort').value=F.sort;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
+  // list
+  const V=visible();
+  if(!loaded){}else if(!V.length){$('#list').innerHTML=`<div class="card empty">${A.length?'لا توجد مهام مطابقة للتصفية الحالية.':ME.admin?'لا توجد مهام بعد. ابدأ بإضافة أول مهمة.':'لا توجد مهام بعد.'}</div>`}
+  else if(F.view==='board'){
+    $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="col" data-col="${k}"><h4><span><span class="dot" style="background:${c}"></span>${l}</span><small>${L.length}</small></h4>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tlink" data-open="${esc(t.id)}">${esc(t.title)}</button><div class="sub">${esc(t.track||'')}${t.plan_item_no?' · بند '+esc(t.plan_item_no):''}</div><div class="row">${pill(PR,t.priority)}<span>${t.due_date?esc(t.due_date.slice(5)):''}</span></div><div class="prog"><span style="width:${t.progress}%;background:${c}"></span></div><div class="row">${who(t)}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length}</span>`:''}</div></article>`).join('')}</section>`}).join('')}</div>`;
+  }else{
+    $('#list').innerHTML=`<div class="card scroll"><table class="stack"><thead><tr><th>#</th><th>المهمة</th><th>الحالة</th><th>الأولوية</th><th>المسؤول</th><th>تاريخ النهاية</th><th>جهة التنسيق</th><th>آخر تحديث</th></tr></thead><tbody>${V.map((t,i)=>`<tr class="${t.status==='done'?'done':''} ${isLate(t)?'late':''}"><td class="num">${i+1}</td><td><button class="tlink" data-open="${esc(t.id)}">${esc(t.title)}</button><div class="sub">${esc(t.track||'')}${t.plan_item_no?' · بند '+esc(t.plan_item_no):''}${t.progress&&t.status!=='done'?' · '+t.progress+'%':''}${t.ext.length?' · <b style="color:#b8860b">طلب تمديد</b>':''}</div></td><td>${stCell(t)}</td><td>${pill(PR,t.priority)}</td><td>${who(t)}</td><td>${due(t)}</td><td>${esc(t.coordination_with||'—')}</td><td class="num">${esc(dayOf(t.upd))}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  // bell
+  const N=notes();const nb=$('#bellN');nb.hidden=!N.length;nb.textContent=N.length;
+  document.title=(N.length?`(${N.length}) `:'')+'متابعة مهام PMO';
+  if(!$('#pop').hidden)paintPop();
+  if(D&&!D.dirty&&!D.busy)paintDrawer();
+}
+
+/* ---------- drawer ---------- */
+function openTask(id){D={id,base:clone(T.get(id)),draft:{},dirty:false,conflict:null};paintDrawer();$('#drawer').hidden=false}
+function newTask(){D={id:null,base:{},draft:{priority:'medium',start_date:today(),assignees:[]},dirty:false};paintDrawer();$('#drawer').hidden=false}
+function closeDrawer(){if(D?.dirty&&!D.closeOk){D.closeOk=true;toast('لديك تعديلات غير محفوظة. اضغط إغلاق مرة أخرى للتجاهل.',true);return}D=null;$('#drawer').hidden=true}
+const fv=(t,k)=>k in D.draft?D.draft[k]:(t?.[k]??'');
+function fld(t,k,type,full){
+  const v=fv(t,k);
+  if(!ME.admin&&type==='prio')return'';
+  if(!ME.admin)return v?`<div class="ro ${full?'full':''}"><dt>${FIELDS[k]}</dt><dd>${esc(v)}</dd></div>`:'';
+  const req=k==='title'?' <b style="color:#e8251a">*</b>':'';
+  const inp=type==='area'?`<textarea data-f="${k}" rows="3">${esc(v)}</textarea>`:type==='prio'?`<select data-f="${k}">${Object.entries(PR).map(([p,[l]])=>`<option value="${p}" ${p===v?'selected':''}>${l}</option>`).join('')}</select>`:`<input data-f="${k}" type="${type}" value="${esc(v)}" ${k==='track'?'list="tracks"':''}>`;
+  return`<label class="f ${full?'full':''}"><span>${FIELDS[k]}${req}</span>${inp}</label>`;
+}
+function paintDrawer(){
+  if(!D)return;
+  const t=D.id?eff(D.id):null;
+  if(D.id&&!t){$('#dpanel').innerHTML=`<div class="dhead"><h2>حُذفت هذه المهمة</h2><button class="x" data-close aria-label="إغلاق">×</button></div>`;return}
+  const adm=ME.admin,cu=t&&canUpd(t),asg=fv(t,'assignees')||[];
+  let h=`<div class="dhead">${adm?`<input data-f="title" type="text" value="${esc(fv(t,'title'))}" placeholder="اسم المهمة" aria-label="اسم المهمة">`:`<h2>${esc(t.title)}</h2>`}<button class="x" data-close aria-label="إغلاق">×</button></div>`;
+  if(t){
+    h+=`<div class="sec"><h3>حالة العمل</h3>`;
+    if(cu){h+=`<div class="grid"><label class="f"><span>الحالة</span><select id="uSt">${Object.entries(ST).map(([k,[l]])=>`<option value="${k}" ${k===t.status?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="f"><span>نسبة الإنجاز: <b id="uPv">${t.progress}%</b></span><input id="uPr" type="range" min="0" max="100" step="5" value="${t.progress}" style="min-height:40px"></label>
+      <label class="f full"><span>ملاحظة على التحديث (اختياري)</span><textarea id="uNote" rows="2" placeholder="ماذا تم؟ هل هناك عوائق؟"></textarea></label></div>
+      <div class="acts"><button class="btn primary" id="uSave">حفظ التحديث</button></div>`}
+    else h+=`<div style="display:flex;gap:10px;align-items:center">${pill(ST,t.status)}<span class="hint">${t.progress}%</span></div><div class="prog"><span style="width:${t.progress}%;background:${ST[t.status][1]}"></span></div><p class="hint">التحديث متاح للمسؤولين عن المهمة فقط.</p>`;
+    h+=`<p class="hint" style="margin:8px 0 0">آخر تغيير للحالة: ${esc(nm(t.sBy))} · ${esc(fmtAt(t.sAt))}</p></div>`;
+  }
+  // fields
+  h+=`<div class="sec"><h3>بيانات المهمة</h3>`;
+  if(D.conflict)h+=`<div class="warn">عدّل شخص آخر هذه الحقول أثناء تحريرك: <b>${D.conflict.map(k=>FIELDS[k]).join('، ')}</b>. القيم الحالية لديهم محفوظة؛ هل تريد استبدالها بقيمك؟<div class="acts"><button class="btn sm danger" id="forceSave">احفظ قيمي</button><button class="btn sm" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
+  if(D.dirty&&D.id&&!same(T.get(D.id)?.updated_at,D.base.updated_at)&&!D.conflict)h+=`<div class="notice">حُدّثت المهمة من شخص آخر أثناء تحريرك؛ سيُحفظ فقط ما غيّرته أنت.</div>`;
+  h+=`<dl class="grid">`;
+  if(adm){
+    h+=`<div class="f full"><span style="font-size:13px;color:var(--mute);font-weight:600">${FIELDS.assignees} <b style="color:#e8251a">*</b></span><div class="chips">${asg.map(id=>`<span class="chip">${esc(nm(id))}<button data-unasg="${esc(id)}" aria-label="إزالة">×</button></span>`).join('')}</div><div class="picker"><input id="asgQ" type="text" placeholder="ابحث باسم الزميل لإسناد المهمة" autocomplete="off"><div class="res" id="asgR" hidden></div></div></div>`;
+  }else h+=`<div class="ro full"><dt>${FIELDS.assignees}</dt><dd>${esc(names(t.assignees))}</dd></div>`;
+  h+=fld(t,'track','text')+fld(t,'plan_item_no','text')+fld(t,'priority','prio')+(adm?'':`<div class="ro"><dt>الأولوية</dt><dd>${pill(PR,t.priority)}</dd></div>`)+fld(t,'start_date','date')+fld(t,'due_date','date')
+     +fld(t,'description','area',1)+fld(t,'expected_output','text',1)+fld(t,'coordination_with','text',1)+fld(t,'closure_criteria','text',1)+fld(t,'notes','area',1);
+  if(!adm&&!t.start_date&&!t.due_date)h+=`<div class="ro full"><dt>المدة</dt><dd class="hint">لم يحدد المدير تاريخ البداية والنهاية بعد.</dd></div>`;
+  h+=`</dl>`;
+  if(adm)h+=`<div class="acts"><button class="btn primary" id="fSave">${D.id?'حفظ البيانات':'إنشاء المهمة وإسنادها'}</button>${D.id?`<button class="btn danger" id="del">حذف المهمة</button>`:''}</div>`;
+  h+=`</div>`;
+  if(t){
+    // subtasks
+    const canSubAdd=adm||mine(t);
+    h+=`<div class="sec"><h3>المهام الفرعية ${t.subs.length?`<small class="hint">${t.subs.filter(s=>s.done).length} من ${t.subs.length}</small>`:''}</h3>${t.subs.map(s=>{const ed=(s.src==='t'&&(adm||mine(t)))||s.src===ME.id;const rmOk=(s.src==='t'&&adm)||s.src===ME.id;return`<div class="li ${s.done?'done':''}"><input type="checkbox" data-sub="${esc(s.id)}" data-src="${esc(s.src)}" ${s.done?'checked':''} ${ed?'':'disabled'} aria-label="إنجاز"><span class="grow">${esc(s.title)}${s.src!=='t'?` <small class="hint">— ${esc(nm(s.src))}</small>`:''}</span>${rmOk?`<button class="rm" data-subrm="${esc(s.id)}" data-src="${esc(s.src)}" aria-label="حذف">×</button>`:''}</div>`}).join('')||'<div class="hint">لا توجد مهام فرعية.</div>'}
+      ${canSubAdd?`<div class="add"><input id="subT" type="text" placeholder="أضف مهمة فرعية"><button class="btn" id="subAdd">إضافة</button></div>`:''}</div>`;
+    // files
+    h+=`<div class="sec"><h3>المرفقات</h3>${t.files.map(f=>`<div class="li"><a class="grow" href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a><small class="hint">${esc(nm(f.by))} · ${esc(dayOf(f.at))}</small>${(f.src==='t'&&adm)||f.src===ME.id?`<button class="rm" data-filerm="${esc(f.id)}" data-src="${esc(f.src)}" aria-label="إزالة">×</button>`:''}</div>`).join('')||'<div class="hint">لا توجد مرفقات.</div>'}
+      ${(adm||mine(t))&&AS?`<div class="add"><label class="btn">إرفاق ملف<input id="fileIn" type="file" hidden accept="image/*,application/pdf,text/plain,text/csv,text/markdown,application/json"></label><span class="hint">صور، PDF، نصوص أو CSV حتى 20MB</span></div>`:''}</div>`;
+    // extensions
+    if(t.ext.length&&adm)h+=`<div class="sec"><h3>طلبات تمديد الموعد</h3>${t.ext.map(e=>`<div class="notice"><b>${esc(nm(e.uid))}</b> يطلب تمديد الموعد من ${esc(t.due_date||'—')} إلى <b>${esc(e.due)}</b>${e.reason?`<br>${esc(e.reason)}`:''}<div class="acts"><button class="btn sm primary" data-extok="${esc(e.uid)}">موافقة</button><button class="btn sm" data-extno="${esc(e.uid)}">رفض</button></div></div>`).join('')}</div>`;
+    else if(mine(t)&&!adm&&t.status!=='done'){
+      const myE=t.ext.find(e=>e.uid===ME.id);const res=t.extRes?.[ME.id];
+      h+=`<div class="sec"><h3>طلب تمديد الموعد</h3>${myE?`<div class="notice">طلبك تمديد الموعد إلى <b>${esc(myE.due)}</b> بانتظار رد المدير.</div>`:`${res?`<p class="hint">آخر طلب: ${res.ok?'تمت الموافقة':'رُفض'} (${esc(dayOf(res.at))})</p>`:''}<div class="grid"><label class="f"><span>الموعد المقترح</span><input id="extD" type="date" min="${esc(t.due_date||'')}"></label><label class="f"><span>السبب</span><input id="extR" type="text" placeholder="لماذا تحتاج وقتاً إضافياً؟"></label></div><div class="acts"><button class="btn" id="extSend">إرسال الطلب للمدير</button></div>`}</div>`;
+    }
+    // log
+    h+=`<div class="sec"><h3>سجل النشاط</h3><ul class="log">${t.log.map(e=>`<li><b>${esc(nm(e.by))}</b> ${esc(evText(e))}<time>${esc(fmtAt(e.at))}</time></li>`).join('')||'<li class="hint">لا يوجد نشاط.</li>'}</ul></div>`;
+  }
+  const sc=$('#dpanel').scrollTop;$('#dpanel').innerHTML=h;$('#dpanel').scrollTop=sc;
+}
+
+async function saveFields(force){
+  const dr=D.draft;
+  for(const k of Object.keys(dr))if(typeof dr[k]==='string')dr[k]=dr[k].trim();
+  const t=D.id?T.get(D.id):null,get=k=>k in dr?dr[k]:(t?.[k]??'');
+  if(!get('title'))return toast('اسم المهمة مطلوب.',true);
+  if(!(get('assignees')||[]).length)return toast('اختر مسؤولاً واحداً على الأقل.',true);
+  if(get('start_date')&&get('due_date')&&get('due_date')<get('start_date'))return toast('تاريخ النهاية يجب أن يكون بعد تاريخ البداية.',true);
+  const at=nowIso();
+  if(!D.id){
+    const id=rid('t'),data={title:'',track:'',plan_item_no:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',...dr,status:'not_started',progress:0,status_at:at,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
+    if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).set(data))){toast('تمت إضافة المهمة.');D={id,base:clone(data),draft:{},dirty:false};paintDrawer()}
+    return;
+  }
+  const cur=T.get(D.id),b=D.base,ch={},conf=[];
+  for(const k of Object.keys(dr)){if(same(dr[k],b[k]))continue;ch[k]=dr[k];if(!same(cur?.[k],b[k])&&!same(cur?.[k],dr[k]))conf.push(k)}
+  if(!Object.keys(ch).length){D.draft={};D.dirty=false;paintDrawer();return toast('لا توجد تغييرات.')}
+  if(conf.length&&!force){D.conflict=conf;paintDrawer();return}
+  const ev=[],other=[];
+  for(const k of Object.keys(ch)){if(k==='assignees'){const o=cur.assignees||[],n=ch.assignees;ev.push({k:'assign',add:n.filter(x=>!o.includes(x)),rm:o.filter(x=>!n.includes(x))})}else if(k==='priority')ev.push({k:'priority',v:ch.priority});else if(k!=='start_date'&&k!=='due_date')other.push(k)}
+  if('start_date'in ch||'due_date'in ch)ev.push({k:'dates',s:get('start_date'),d:get('due_date')});
+  if(other.length)ev.push({k:'edit',f:other});
+  if(await writeTask(D.id,ch,ev)){toast('تم حفظ البيانات.');D={id:D.id,base:clone({...cur,...ch}),draft:{},dirty:false};paintDrawer()}
+}
+
+/* ---------- people picker ---------- */
+async function searchPeople(q){
+  const box=$('#asgR');if(!box)return;
+  const known=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])];
+  let hits=known.map(id=>({id,name:nm(id)})).filter(p=>!q||p.name.includes(q));
+  if(U){const r=await U.search(q);for(const p of r)if(!hits.some(h=>h.id===p.id))hits.push({id:p.id,name:p.name})}
+  const sel=D?.draft.assignees||[];hits=hits.filter(h=>!sel.includes(h.id)).slice(0,10);
+  box.innerHTML=hits.map(h=>`<button data-asg="${esc(h.id)}">${esc(h.name||'عضو في الفريق')}</button>`).join('')||'<div class="hint" style="padding:10px">لا نتائج. يظهر الزميل هنا بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
+  box.hidden=false;
+}
+
+/* ---------- dialogs ---------- */
+function dlg(html){$('#dbox').innerHTML=html;$('#dlg').hidden=false}
+function closeDlg(){$('#dlg').hidden=true}
+function teamDlg(){
+  const ids=[...new Set([...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>t.assignees||[])])];
+  dlg(`<h3>الفريق والأدوار</h3><p class="hint">من يملك صلاحية «محرر» على الرابط يستطيع إنشاء المهام وإسنادها. الدور هنا يحدد من يرى كل الإشعارات (المدير) ويظهر بجانب الاسم.</p>
+   ${ids.map(id=>`<div class="li"><span class="grow">${esc(nm(id))}</span><select data-role="${esc(id)}" style="width:auto">${[['member','عضو فريق'],['manager','مدير']].map(([v,l])=>`<option value="${v}" ${(TEAM.members?.[id]?.role||'member')===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')||'<p class="hint">لم يفتح أحد الرابط بعد.</p>'}
+   <div class="acts"><button class="btn primary" id="teamSave">حفظ</button><button class="btn" data-dclose>إغلاق</button></div>`);
+}
+function paintPop(){
+  const N=notes();
+  $('#pop').innerHTML=`<div class="ph"><span>الإشعارات</span>${N.length?'<button class="btn sm" id="seen">تعليم الكل كمقروء</button>':''}</div>${N.map(n=>`<button class="n new" data-open="${esc(n.t.id)}"><b>${esc(nm(n.e.by))}</b> ${esc(evText(n.e))}${n.toMe?' (إليك)':''}<div class="sub">${esc(n.t.title)} · ${esc(fmtAt(n.e.at))}</div></button>`).join('')||'<div class="empty">لا توجد إشعارات جديدة.</div>'}`;
+}
+
+/* ---------- excel ---------- */
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function exportXlsx(){
+  try{
+    if(!window.XLSX){toast('جارٍ تجهيز الملف…');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}
+    const V=visible();
+    const rows=V.map((t,i)=>({'#':i+1,'رقم البند':t.plan_item_no||'','المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
+    const logs=V.flatMap(t=>t.log.map(e=>({'المهمة':t.title,'التاريخ':fmtAt(e.at),'بواسطة':nm(e.by),'الحدث':evText(e)})));
+    const X=window.XLSX,wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,8,45,18,12,10,10,22,12,12,8,10,25,30,30,40,30,16].map(w=>({wch:w}));
+    const wl=X.utils.json_to_sheet(logs);wl['!cols']=[45,16,18,60].map(w=>({wch:w}));
+    X.utils.book_append_sheet(wb,ws,'المهام');X.utils.book_append_sheet(wb,wl,'سجل النشاط');
+    await DL.save({filename:`PMO-tasks-${today()}.xlsx`,data:new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'}))});
+  }catch(e){if(e?.code!=='declined')toast('تعذّر تصدير الملف.',true)}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('button,[data-open],label.btn');if(!el)return;
+  const d=el.dataset;
+  if(d.open){$('#pop').hidden=true;return openTask(d.open)}
+  if(d.k){F[d.k]=F[d.k]===d.v&&d.k!=='scope'?'':d.v;saveF();return paint()}
+  if('tab'in d){F.status=d.tab;return paint()}
+  if(d.v&&el.closest('.seg')){F.view=d.v;saveF();return paint()}
+  if('close'in d)return closeDrawer();
+  if('dclose'in d)return closeDlg();
+  if(el.id==='newBtn')return newTask();
+  if(el.id==='teamBtn')return teamDlg();
+  if(el.id==='xls')return exportXlsx();
+  if(el.id==='bell'){const p=$('#pop');p.hidden=!p.hidden;if(!p.hidden)paintPop();return}
+  if(el.id==='seen'){SEEN=nowIso();lastNotes=0;await queue('me',()=>db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}));$('#pop').hidden=true;return paint()}
+  if(el.id==='teamSave'){const m=clone(TEAM.members);document.querySelectorAll('[data-role]').forEach(s=>{m[s.dataset.role]={...(m[s.dataset.role]||{}),role:s.value}});if(await queue('config/team',()=>db.doc('config/team').set({members:m}))){toast('تم الحفظ.');closeDlg()}return}
+  if(!D)return;
+  const t=D.id?eff(D.id):null,raw=D.id?T.get(D.id):null;
+  if(['subAdd','extSend'].includes(el.id)||d.subrm||d.filerm||d.extok||d.extno)setTimeout(()=>{if(D&&!D.dirty){D.busy=false;paintDrawer()}},400);
+  if(el.id==='uSave'){await setStatus(D.id,$('#uSt').value,$('#uPr').value,$('#uNote').value.trim());D.busy=false;return paintDrawer()}
+  if(el.id==='fSave')return saveFields(false);
+  if(el.id==='forceSave')return saveFields(true);
+  if(el.id==='dropMine'){D={id:D.id,base:clone(T.get(D.id)),draft:{},dirty:false};return paintDrawer()}
+  if(d.asg){const a=[...(D.draft.assignees??raw?.assignees??[])];a.push(d.asg);D.draft.assignees=a;D.dirty=true;return paintDrawer()}
+  if(d.unasg){D.draft.assignees=(D.draft.assignees??raw?.assignees??[]).filter(x=>x!==d.unasg);D.dirty=true;return paintDrawer()}
+  if(el.id==='del')return dlg(`<h3>حذف المهمة؟</h3><p>سيتم حذف «${esc(raw.title)}» وسجل نشاطها نهائياً، ولا يمكن التراجع.</p><div class="acts"><button class="btn danger" id="delOk">نعم، احذف</button><button class="btn" data-dclose>تراجع</button></div>`);
+  if(el.id==='delOk'){const id=D.id;closeDlg();if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).delete())){D=null;$('#drawer').hidden=true;toast('تم حذف المهمة.')}return}
+  if(el.id==='subAdd'){const title=$('#subT').value.trim();if(!title)return;const s={id:rid('s'),title,done:false,at:nowIso()};
+    if(ME.admin)await writeTask(D.id,{subtasks:[...(raw.subtasks||[]),s]},[{k:'subadd',t:title}]);
+    else await writeWork(D.id,{subs:[...(W.get(ME.id)?.[D.id]?.subs||[]),s]},[{k:'subadd',t:title}]);return}
+  if(d.subrm){if(d.src==='t')await writeTask(D.id,{subtasks:(raw.subtasks||[]).filter(s=>s.id!==d.subrm)},[]);else await writeWork(D.id,{subs:(W.get(ME.id)?.[D.id]?.subs||[]).filter(s=>s.id!==d.subrm)},[]);return}
+  if(d.filerm){if(d.src==='t')await writeTask(D.id,{files:(raw.files||[]).filter(f=>f.id!==d.filerm)},[]);else await writeWork(D.id,{files:(W.get(ME.id)?.[D.id]?.files||[]).filter(f=>f.id!==d.filerm)},[]);return}
+  if(el.id==='extSend'){const due=$('#extD').value,reason=$('#extR').value.trim();if(!due)return toast('اختر الموعد المقترح.',true);if(await writeWork(D.id,{ext:{due,reason,at:nowIso()}},[{k:'ext',due,t:reason}]))toast('أُرسل الطلب للمدير.');return}
+  if(d.extok||d.extno){const uid=d.extok||d.extno,ex=t.ext.find(x=>x.uid===uid),ok=!!d.extok,at=nowIso();
+    const p={extRes:{[uid]:{at,ok,due:ex.due}}};if(ok)p.due_date=ex.due;
+    if(await writeTask(D.id,p,[{k:'extres',ok,due:ex.due,u:uid}]))toast(ok?'تم تمديد الموعد.':'تم رفض الطلب.');return}
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;
+  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
+  if(el.id==='uSt'&&D){D.busy=true;return}
+  if(el.id==='sort'){F.sort=el.value;saveF();return paint()}
+  if(el.dataset.st){const t=eff(el.dataset.st);return setStatus(t.id,el.value,t.progress,'')}
+  if(el.dataset.sub&&D){const t=eff(D.id),s=t.subs.find(x=>x.id===el.dataset.sub),done=el.checked,at=nowIso(),raw=T.get(D.id);
+    if(el.dataset.src==='t'){if(ME.admin)await writeTask(D.id,{subtasks:(raw.subtasks||[]).map(x=>x.id===s.id?{...x,done,at}:x)},[{k:'sub',t:s.title,done}]);else await writeWork(D.id,{subDone:{[s.id]:{done,at}}},[{k:'sub',t:s.title,done}])}
+    else await writeWork(D.id,{subs:(W.get(ME.id)?.[D.id]?.subs||[]).map(x=>x.id===s.id?{...x,done,at}:x)},[{k:'sub',t:s.title,done}]);return}
+  if(el.id==='fileIn'&&el.files[0]&&D){const f=el.files[0];toast('جارٍ رفع الملف…');
+    try{const a=await AS.upload(f);const ent={id:a.id,name:f.name,size:a.sizeBytes,by:ME.id,at:nowIso()};const raw=T.get(D.id);
+      if(ME.admin)await writeTask(D.id,{files:[...(raw.files||[]),ent]},[{k:'file',n:f.name}]);else await writeWork(D.id,{files:[...(W.get(ME.id)?.[D.id]?.files||[]),ent]},[{k:'file',n:f.name}]);toast('تم إرفاق الملف.')}
+    catch(err){toast('تعذّر رفع الملف. الأنواع المسموحة: صور، PDF، نصوص، CSV حتى 20MB.',true)}}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='q'){F.q=el.value;return paint()}
+  if(el.id==='uPr'){$('#uPv').textContent=el.value+'%';return}
+  if(el.id==='asgQ')return searchPeople(el.value.trim());
+  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false}
+  else if(D&&el.matches('#uNote,#uPr,#subT,#extD,#extR'))D.busy=true;
+});
+document.addEventListener('focusin',e=>{if(e.target.id==='asgQ')searchPeople('')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dlg').hidden)closeDlg();else if(!$('#pop').hidden)$('#pop').hidden=true;else if(D)closeDrawer()}});
+$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.picker')){const r=$('#asgR');if(r)r.hidden=true}if(!e.target.closest('#pop,#bell'))$('#pop').hidden=true});
+// kanban drag & drop
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.kc');if(c){dragId=c.dataset.id;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const c=e.target.closest?.('.col');if(c&&dragId){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
+document.addEventListener('drop',e=>{const c=e.target.closest?.('.col');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));if(c&&dragId){e.preventDefault();const t=eff(dragId);if(t&&t.status!==c.dataset.col)setStatus(t.id,c.dataset.col,t.progress,'')}dragId=null});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+
+/* ---------- boot ---------- */
+function setSync(cls,txt){const s=$('#sync');s.className='sync '+cls;s.innerHTML='<b></b>';s.append(txt)}
+let nameTimer=null;
+function refresh(){paint();clearTimeout(nameTimer);nameTimer=setTimeout(async()=>{if(!U)return;const ids=[...new Set([ME.id,...PEOPLE,...Object.keys(TEAM.members||{}),...all().flatMap(t=>[...(t.assignees||[]),t.sBy,...t.log.map(e=>e.by),...t.files.map(f=>f.by),...t.log.flatMap(e=>[...(e.ids||[]),...(e.add||[]),...(e.rm||[]),e.u])])].filter(Boolean))];NAMES=await U.profiles(ids);paint();const N=notes();if(lastNotes>=0&&N.length>lastNotes&&N[0])toast(nm(N[0].e.by)+': '+evText(N[0].e).slice(0,70));if(SEEN!==null)lastNotes=N.length},60)}
+paint();
+(async()=>{
+  const C=window.claude;
+  if(!C?.use){setSync('err','افتح الرابط من Claude لعرض المهام');$('#list').innerHTML='<div class="card empty">هذه الصفحة تعمل داخل Claude فقط.</div>';return}
+  [db,U]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!db){setSync('err','سجّل الدخول إلى Claude لعرض المهام');$('#list').innerHTML='<div class="card empty">سجّل الدخول إلى Claude ثم افتح الرابط مرة أخرى.</div>';return}
+  if(U){const m=await U.me();ME={id:m.id,admin:!!m.canEdit,owner:!!m.isOwner};$('#meChip').textContent=(m.name||'')+(ME.admin?' · صلاحية الإدارة':'')}
+  $('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin;$('#bell').hidden=!ME.id;
+  const timer=setTimeout(()=>{if(!loaded){setSync('err','تعذّر الوصول للبيانات بعد');$('#list').innerHTML='<div class="card empty">تعذّر تحميل المهام حتى الآن. تحقق من الاتصال.</div>'}},10000);
+  db.collection('tasks').onSnapshot(s=>{T.clear();for(const d of s.docs)T.set(d.id,d.data());if(!s.metadata.fromCache){loaded=true;clearTimeout(timer);setSync('','متصل · تحديث مباشر')}else if(!loaded){loaded=true}refresh()},err=>{clearTimeout(timer);setSync('err','انقطع الاتصال بالبيانات');console.warn(err)});
+  db.collection('work').onSnapshot(s=>{W.clear();for(const d of s.docs)W.set(d.id,d.data().tasks||{});refresh()},()=>{});
+  db.collection('people').onSnapshot(s=>{PEOPLE=new Set(s.docs.map(d=>d.id));refresh()},()=>{});
+  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};refresh()},()=>{});
+  if(ME.id){
+    db.doc(`data/users/${ME.id}/state`).get().then(s=>{if(s.exists)SEEN=s.data().seen||'';else{SEEN=nowIso();db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}).catch(()=>{})}refresh()}).catch(()=>{SEEN=nowIso()});
+    db.doc('people/'+ME.id).get().then(s=>{if(!s.exists)db.doc('people/'+ME.id).set({joined:nowIso()}).catch(()=>{})}).catch(()=>{});
+  }
+  C.use('assets').then(a=>{AS=a;if(D)paintDrawer()});
+  C.use('downloads').then(d=>{DL=d;$('#xls').hidden=!d});
+})();
+}
+</script>
+</body>
+</html>
