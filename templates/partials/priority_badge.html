@@ -1,0 +1,1 @@
+{% load task_tags %}<span class="badge rounded-pill border border-{{ task.priority|priority_class }} text-{{ task.priority|priority_class }}">{{ task.get_priority_display }}</span>

@@ -1,0 +1,7 @@
+{% load task_tags %}<div class="d-flex align-items-center gap-2" title="الإنجاز الفعلي {{ task.progress }}% — المتوقع حسب الوقت {{ task.expected_progress }}%">
+  <div class="progress progress-expected flex-grow-1">
+    <div class="progress-bar bg-{% if task.is_behind_schedule %}danger{% else %}{{ task.status|status_class }}{% endif %}" style="width: {{ task.progress }}%"></div>
+    {% if not task.is_closed %}<span class="marker" style="inset-inline-start: {{ task.expected_progress }}%"></span>{% endif %}
+  </div>
+  <small class="text-muted" style="min-width: 2.5rem">{{ task.progress }}%</small>
+</div>

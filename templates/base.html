@@ -1,0 +1,63 @@
+{% load static %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}متابعة المهام{% endblock %} | TaskTrack</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/fonts/ibm-plex-sans-arabic.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand mb-4">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="{% url 'tasks:dashboard' %}"><i class="bi bi-kanban"></i> TaskTrack — PMO</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      {% with url_name=request.resolver_match.url_name %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link {% if url_name == 'dashboard' %}active{% endif %}" href="{% url 'tasks:dashboard' %}"><i class="bi bi-speedometer2"></i> لوحة المتابعة</a></li>
+        <li class="nav-item"><a class="nav-link {% if url_name == 'list' %}active{% endif %}" href="{% url 'tasks:list' %}"><i class="bi bi-list-check"></i> المهام</a></li>
+        <li class="nav-item"><a class="nav-link {% if url_name == 'board' %}active{% endif %}" href="{% url 'tasks:board' %}"><i class="bi bi-layout-three-columns"></i> لوحة الحالات</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'tasks:list' %}?scope=mine"><i class="bi bi-person-check"></i> مهامي</a></li>
+      </ul>
+      {% endwith %}
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_manager %}
+          <a class="btn btn-light btn-sm" href="{% url 'tasks:create' %}"><i class="bi bi-plus-lg"></i> مهمة جديدة</a>
+        {% endif %}
+        <div class="dropdown">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i> {{ user.display_name }}
+            <span class="badge bg-light text-dark ms-1">{{ user.get_role_display }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-start">
+            {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> إدارة المستخدمين والمشاريع</a></li>{% endif %}
+            <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key"></i> تغيير كلمة المرور</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-left"></i> تسجيل الخروج</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="container-fluid px-4 pb-5">
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

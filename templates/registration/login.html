@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 10vh">
+  <div class="col-md-5 col-lg-4">
+    <div class="text-center mb-4">
+      <h1 class="h3 fw-bold" style="color: var(--tt-brand)"><i class="bi bi-kanban"></i> TaskTrack</h1>
+      <p class="text-muted">نظام متابعة مهام مكتب إدارة المشاريع</p>
+    </div>
+    <div class="card"><div class="card-body p-4">
+      {% if form.errors %}<div class="alert alert-danger">اسم المستخدم أو كلمة المرور غير صحيحة.</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="id_username">اسم المستخدم</label>
+          <input class="form-control" type="text" name="username" id="id_username" autofocus required value="{{ form.username.value|default:'' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_password">كلمة المرور</label>
+          <input class="form-control" type="password" name="password" id="id_password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary w-100">دخول</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

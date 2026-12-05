@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load task_tags %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{% url 'tasks:list' %}">المهام</a> / {{ task.title|truncatechars:60 }}</nav>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ task.title }}</h1>
+    <div class="d-flex gap-2 align-items-center">
+      {% include "partials/status_badge.html" %} {% include "partials/priority_badge.html" %}
+      {% if task.is_overdue %}<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle"></i> متأخرة</span>
+      {% elif task.is_behind_schedule %}<span class="badge text-bg-warning">متأخرة عن الجدول الزمني</span>{% endif %}
+    </div>
+  </div>
+  {% if can_manage %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:edit' task.pk %}"><i class="bi bi-pencil"></i> تعديل / إعادة إسناد</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'tasks:delete' task.pk %}"><i class="bi bi-trash"></i> حذف</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6 text-muted">التفاصيل</h2>
+      {% if task.description %}<div style="white-space: pre-line">{{ task.description }}</div>{% else %}<p class="text-muted mb-0">لا توجد تفاصيل.</p>{% endif %}
+    </div></div>
+
+    {% if can_update %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-pencil-square"></i> تحديث حالة العمل</div>
+      <div class="card-body">
+        {% if task.status == 'under_review' and can_manage %}
+        <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>أفاد المسؤول بانتهاء العمل. هل تعتمد الإنجاز؟</span>
+          <form method="post" action="{% url 'tasks:review' task.pk %}" class="d-flex gap-1">{% csrf_token %}
+            <button name="action" value="approve" class="btn btn-sm btn-success"><i class="bi bi-check2"></i> اعتماد وإغلاق</button>
+            <button name="action" value="return" class="btn btn-sm btn-outline-secondary">إعادة للتنفيذ</button>
+          </form>
+        </div>
+        {% endif %}
+        <form method="post">{% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label">{{ form.status.label }}</label>{{ form.status }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.progress.label }}</label>{{ form.progress }}
+              {% for e in form.progress.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">{{ form.note.label }}</label>{{ form.note }}
+            </div>
+          </div>
+          {% if not can_manage %}<div class="form-text">عند الانتهاء اختر "بانتظار المراجعة" ليعتمد المدير الإنجاز ويغلق المهمة.</div>{% endif %}
+          <button class="btn btn-primary mt-3"><i class="bi bi-send"></i> حفظ التحديث</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history"></i> سجل التحديثات</div>
+      <div class="card-body">
+        <ul class="timeline">
+          {% for u in task.updates.all %}
+          <li class="{% if u.kind == 'system' %}system{% endif %}">
+            <div class="d-flex justify-content-between">
+              <strong>{{ u.author.display_name|default:"—" }}</strong>
+              <small class="text-muted" title="{{ u.created_at|date:'Y-m-d H:i' }}">{{ u.created_at|date:"Y-m-d H:i" }}</small>
+            </div>
+            <div class="small">
+              {% if u.status_changed %}
+                {% if u.status_from %}<span class="badge text-bg-{{ u.status_from|status_class }}">{{ u.get_status_from_display }}</span> ←{% endif %}
+                <span class="badge text-bg-{{ u.status_to|status_class }}">{{ u.get_status_to_display }}</span>
+              {% endif %}
+              {% if u.progress is not None %}<span class="badge text-bg-light border">الإنجاز {{ u.progress }}%</span>{% endif %}
+            </div>
+            {% if u.note %}<div class="note mt-1 {% if u.kind == 'system' %}text-muted small{% endif %}">{{ u.note }}</div>{% endif %}
+          </li>
+          {% empty %}
+          <li class="text-muted">لا توجد تحديثات بعد.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <dl class="row mb-0 small">
+        <dt class="col-5">المسؤولون</dt><dd class="col-7">{% include "partials/assignees.html" %}</dd>
+        <dt class="col-5">المشروع</dt><dd class="col-7">{{ task.project|default:"—" }}</dd>
+        <dt class="col-5">تاريخ البداية</dt><dd class="col-7">{{ task.start_date|date:"Y-m-d" }}</dd>
+        <dt class="col-5">تاريخ النهاية</dt><dd class="col-7">{% include "partials/due.html" %}</dd>
+        <dt class="col-5">المدة</dt><dd class="col-7">{{ task.duration_days }} يوم</dd>
+        <dt class="col-5">الإنجاز</dt><dd class="col-7">{% include "partials/progress.html" %}
+          {% if not task.is_closed %}<div class="text-muted">المتوقع حسب الوقت: {{ task.expected_progress }}%</div>{% endif %}</dd>
+        <dt class="col-5">أنشأها</dt><dd class="col-7">{{ task.created_by.display_name|default:"—" }}</dd>
+        <dt class="col-5">تاريخ الإنشاء</dt><dd class="col-7">{{ task.created_at|date:"Y-m-d" }}</dd>
+        {% if task.completed_at %}<dt class="col-5">تاريخ الإغلاق</dt><dd class="col-7">{{ task.completed_at|date:"Y-m-d" }}</dd>{% endif %}
+        <dt class="col-5">آخر تحديث</dt><dd class="col-7">منذ {{ task.updated_at|timesince }}</dd>
+      </dl>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

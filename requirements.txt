@@ -1,0 +1,5 @@
+Django>=5.2,<6.0
+whitenoise>=6.7
+gunicorn>=22.0
+# لاستخدام PostgreSQL بدلاً من SQLite:
+# psycopg[binary]>=3.2

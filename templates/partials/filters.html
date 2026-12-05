@@ -1,0 +1,15 @@
+<form method="get" class="card card-body py-2 mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">{{ filter_form.q }}</div>
+    <div class="col-6 col-md">{{ filter_form.scope }}</div>
+    <div class="col-6 col-md">{{ filter_form.status }}</div>
+    <div class="col-6 col-md">{{ filter_form.priority }}</div>
+    <div class="col-6 col-md">{{ filter_form.assignee }}</div>
+    <div class="col-6 col-md">{{ filter_form.project }}</div>
+    <div class="col-6 col-md-auto d-flex gap-1">
+      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+      <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> تصفية</button>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ request.path }}">مسح</a>
+    </div>
+  </div>
+</form>

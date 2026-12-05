@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}حذف المهمة{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card border-danger"><div class="card-body">
+    <h1 class="h5">حذف المهمة؟</h1>
+    <p>سيتم حذف <strong>{{ task.title }}</strong> وكل سجل تحديثاتها نهائياً. إن كانت المهمة لم تعد مطلوبة فقط، يُفضّل تغيير حالتها إلى "ملغاة" للاحتفاظ بالسجل.</p>
+    <form method="post" class="d-flex gap-2">{% csrf_token %}
+      <button class="btn btn-danger">نعم، احذف</button>
+      <a class="btn btn-outline-secondary" href="{{ task.get_absolute_url }}">تراجع</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

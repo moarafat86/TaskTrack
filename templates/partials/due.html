@@ -1,0 +1,7 @@
+<span class="text-nowrap">{{ task.due_date|date:"Y-m-d" }}</span>
+{% if task.is_overdue %}
+  <div class="small text-danger"><i class="bi bi-exclamation-triangle"></i> متأخرة {{ task.days_remaining|cut:"-" }} يوم</div>
+{% elif not task.is_closed %}
+  {% if task.days_remaining == 0 %}<div class="small text-warning-emphasis">تستحق اليوم</div>
+  {% elif task.days_remaining <= 3 %}<div class="small text-warning-emphasis">متبقي {{ task.days_remaining }} يوم</div>{% endif %}
+{% endif %}
