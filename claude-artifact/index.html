@@ -347,7 +347,9 @@ const PR={high:['عالية','#f56300','!!!'],medium:['متوسطة','#d9a300','
 const PRANK={high:0,medium:1,low:2},SRANK={in_progress:0,not_started:1,on_hold:2,done:3};
 const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات'};
 
-let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,name:''};
+let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,edit:false,name:''},teamLoaded=false;
+// page role decides: an Editor explicitly set as «عضو فريق» (or removed) works as a member
+function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&!(m&&(m.role==='member'||m.removed))));$('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin}
 const T=new Map(),W=new Map();
 let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
 const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
@@ -532,7 +534,7 @@ function paint(){
   $('#sort').value=F.sort;
   document.querySelectorAll('.tb .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
   $('#mineSeg').hidden=!ME.id;document.querySelectorAll('#mineSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mine==='1')===F.mine));
-  $('#banner').innerHTML=ME.id&&!ME.admin&&roleOf(ME.id)==='manager'&&member(ME.id)?`<div class="callout banner">${ic(I.alert,'color:var(--orange);flex:none;margin-top:2px')}<div><b>عُيّنت بدور «مدير»</b><br><span style="color:var(--ink2)">لتتمكن من إنشاء المهام وإسنادها، اطلب من مالك الرابط تغيير مشاركتك إلى صلاحية «محرر» من زر Share.</span></div></div>`:'';
+  $('#banner').innerHTML=ME.id&&!ME.edit&&roleOf(ME.id)==='manager'&&member(ME.id)?`<div class="callout banner">${ic(I.alert,'color:var(--orange);flex:none;margin-top:2px')}<div><b>عُيّنت بدور «مدير»</b><br><span style="color:var(--ink2)">لتتمكن من إنشاء المهام وإسنادها، اطلب من مالك الرابط تغيير مشاركتك إلى صلاحية «محرر» من زر Share.</span></div></div>`:'';
   // list
   if(!loaded){}
   else if(!V.length){$('#list').innerHTML=`<div class="list empty">${ic(I.check)}<b>${A.length?'لا توجد نتائج':F.mine?'لا توجد مهام مسندة إليك':'لا توجد مهام بعد'}</b>${A.length?'جرّب تغيير التصفية أو البحث.':F.mine?'اختر «كل الفريق» لعرض مهام الجميع.':ME.admin?'أضف أول مهمة من زر «مهمة جديدة».':'ستظهر المهام هنا عندما يسندها المدير.'}</div>`}
@@ -818,13 +820,13 @@ greet();paint();
   if(!C?.use){setSync('err','افتح الرابط من Claude');$('#list').innerHTML=`<div class="list empty">${ic(I.alert)}<b>هذه الصفحة تعمل داخل Claude</b>افتح الرابط من claude.ai لعرض المهام.</div>`;return}
   [db,U]=await Promise.all([C.use('db'),C.use('user')]);
   if(!db){setSync('err','غير متصل');$('#list').innerHTML=`<div class="list empty">${ic(I.person)}<b>سجّل الدخول إلى Claude</b>ثم افتح الرابط مرة أخرى لعرض المهام.</div>`;return}
-  if(U){const m=await U.me();ME={id:m.id,admin:!!m.canEdit,owner:!!m.isOwner,name:m.name||''};greet();$('#meAv').innerHTML=`<img class="av me" src="${esc(m.avatarUrl)}" alt="" title="${esc(m.name||'')}${ME.admin?' · صلاحية الإدارة':''}">`}
-  $('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin;if(ME.id&&!ME.admin&&!savedMine)F.mine=true;$('#bell').hidden=!ME.id;
+  if(U){const m=await U.me();ME={id:m.id,admin:false,edit:!!m.canEdit,owner:!!m.isOwner,name:m.name||''};setAdmin();greet();$('#meAv').innerHTML=`<img class="av me" src="${esc(m.avatarUrl)}" alt="" title="${esc(m.name||'')}${ME.admin?' · صلاحية الإدارة':''}">`}
+  setAdmin();$('#bell').hidden=!ME.id;
   const timer=setTimeout(()=>{if(!loaded){setSync('err','تعذّر الوصول للبيانات');$('#list').innerHTML=`<div class="list empty">${ic(I.alert)}<b>تعذّر تحميل المهام</b>تحقق من الاتصال، وستظهر المهام تلقائياً عند عودته.</div>`}},10000);
   db.collection('tasks').onSnapshot(s=>{T.clear();for(const d of s.docs)T.set(d.id,d.data());if(!s.metadata.fromCache){clearTimeout(timer);setSync('','متصل · يتحدّث لحظياً')}loaded=true;refresh()},err=>{clearTimeout(timer);setSync('err','انقطع الاتصال');console.warn(err)});
   db.collection('work').onSnapshot(s=>{W.clear();for(const d of s.docs)W.set(d.id,d.data().tasks||{});refresh()},()=>{});
   db.collection('people').onSnapshot(s=>{PEOPLE=new Set(s.docs.map(d=>d.id));refresh()},()=>{});
-  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};refresh();if(TM&&!$('#alert').hidden&&$('#abox .abody')&&document.activeElement?.id!=='tmQ'&&document.activeElement?.id!=='tmTitle')paintTeam()},()=>{});
+  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};const first=!teamLoaded;teamLoaded=true;const was=ME.admin;setAdmin();if(first&&ME.id&&!ME.admin&&!savedMine)F.mine=true;if(was!==ME.admin&&D)paintSheet();refresh();if(TM&&!$('#alert').hidden&&$('#abox .abody')&&document.activeElement?.id!=='tmQ'&&document.activeElement?.id!=='tmTitle')paintTeam()},()=>{});
   if(ME.id){
     db.doc(`data/users/${ME.id}/state`).get().then(s=>{if(s.exists)SEEN=s.data().seen||'';else{SEEN=nowIso();db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}).catch(()=>{})}refresh()}).catch(()=>{SEEN=nowIso()});
     db.doc('people/'+ME.id).get().then(s=>{if(!s.exists)db.doc('people/'+ME.id).set({joined:nowIso()}).catch(()=>{})}).catch(()=>{});
