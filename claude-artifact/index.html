@@ -348,8 +348,8 @@ const PRANK={high:0,medium:1,low:2},SRANK={in_progress:0,not_started:1,on_hold:2
 const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات'};
 
 let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,edit:false,name:''},teamLoaded=false;
-// page role decides: an Editor explicitly set as «عضو فريق» (or removed) works as a member
-function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&!(m&&(m.role==='member'||m.removed))));$('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin}
+// page role decides: only the owner and Editors set as «مدير» in the team get manager tools; everyone else works as a member
+function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&m?.role==='manager'&&!m.removed));$('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin}
 const T=new Map(),W=new Map();
 let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
 const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
