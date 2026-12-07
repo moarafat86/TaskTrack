@@ -107,7 +107,8 @@ button.w:hover{transform:translateY(-2px)}
 
 /* list */
 .list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.row{display:grid;grid-template-columns:22px 26px minmax(0,3fr) 132px 92px 96px 104px minmax(0,1.3fr) 84px;gap:0 14px;align-items:center;padding:12px 18px;position:relative}
+.who{display:flex;align-items:center;gap:8px;min-width:0}.who .wn{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.who .wn small{color:var(--ink3);font-size:12px;margin-inline-start:4px}
+.row{display:grid;grid-template-columns:22px 26px minmax(0,3fr) 132px 92px minmax(120px,1.1fr) 104px minmax(0,1.3fr) 84px;gap:0 14px;align-items:center;padding:12px 18px;position:relative}
 .row:not(.hd)::after{content:"";position:absolute;bottom:0;inset-inline:58px 0;border-bottom:.5px solid var(--sep)}
 .row:last-child::after{display:none}
 .row.hd{padding-block:10px;font-size:12px;color:var(--ink3);font-weight:600;border-bottom:.5px solid var(--sep);background:var(--fill2)}
@@ -136,7 +137,7 @@ button.rg:not([disabled]):hover{transform:scale(1.12)}
 .coord{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .upd{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mob{display:none}
-@media (max-width:1250px){.row{grid-template-columns:22px 26px minmax(0,3fr) 132px 92px 96px 104px 84px}.c-coord{display:none}}
+@media (max-width:1250px){.row{grid-template-columns:22px 26px minmax(0,3fr) 132px 92px minmax(120px,1.1fr) 104px 84px}.c-coord{display:none}}
 @media (max-width:760px){
  .row.hd{display:none}
  .row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"rg t" ". m";gap:6px 12px;padding:12px 14px}
@@ -244,9 +245,13 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
 .rolec button{border:1.5px solid var(--sep);background:var(--card);border-radius:12px;padding:10px 12px;text-align:start;display:flex;flex-direction:column;gap:3px;color:var(--ink);font-size:15px;font-weight:600}
 .rolec button small{font-size:12px;font-weight:400;color:var(--ink2);line-height:1.35}
 .rolec button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.cell input.lblin{display:block;width:100%;flex:none;text-align:start;background:var(--fill2);border-radius:7px;padding:4px 8px;min-height:30px;font-size:14px;margin-top:5px;color:var(--ink)}
+.cell input.lblin:focus{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent)}
 .rtag{font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;background:var(--fill);color:var(--ink2);white-space:nowrap}
 .rtag.m{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
-.lhr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lhr{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.fdate{border:0;background:var(--fill);border-radius:8px;padding:3px 6px;font-size:13px;color:var(--ink)}
+.sortw select.on{background:var(--acc-t);border-radius:8px;padding:4px 8px}
 .banner{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
 @keyframes pop{from{transform:scale(1.08);opacity:0}}
 .abox .ab{padding:20px 18px 16px}.abox h3{margin:0 0 6px;font-size:17px}.abox p{margin:0;font-size:14px;color:var(--ink2)}
@@ -271,6 +276,22 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
  @keyframes up{from{transform:translateY(60px);opacity:0}}
  .lh h2{font-size:24px}
 }
+/* review notes */
+body{position:relative}
+.rvlayer{position:absolute;top:0;left:0;width:100%;height:0;z-index:14;pointer-events:none}
+.rv-fab{position:fixed;z-index:22;bottom:20px;inset-inline-end:20px;display:flex;align-items:center;gap:8px;background:#0f4c4c;color:#fff;border:0;border-radius:999px;padding:0 18px;min-height:46px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.rv-fab .badge{position:static}
+.rv-menu{position:fixed;z-index:23;bottom:76px;inset-inline-end:20px;width:min(310px,calc(100vw - 40px));background:var(--card2);border-radius:16px;box-shadow:var(--sh2);border:.5px solid var(--sep);padding:6px}
+.rv-menu button{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:start;padding:10px 12px;border-radius:10px;color:var(--ink)}
+.rv-menu button:hover{background:var(--fill2)}.rv-menu svg{margin-top:2px;color:#0f4c4c}
+.rv-menu b{display:block;font-size:15px}.rv-menu small{font-size:12px;color:var(--ink2)}
+.rv-pin{position:absolute;pointer-events:auto;width:28px;height:28px;margin:-28px 0 0 0;border-radius:50% 50% 50% 4px;background:#0f4c4c;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;padding:0;transition:transform .15s}
+.rv-pin:hover,.rv-pin.hl{transform:scale(1.25)}
+body.rv-placing,body.rv-placing *{cursor:crosshair!important}
+.rv-hint{position:fixed;z-index:24;top:70px;left:50%;transform:translateX(-50%);background:#0f4c4c;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;box-shadow:var(--sh2);white-space:nowrap}
+.rv-pop{position:fixed;z-index:26;width:min(330px,calc(100vw - 24px));background:var(--card2);border-radius:14px;box-shadow:var(--sh2);border:.5px solid var(--sep);padding:14px}
+.rv-pop textarea{width:100%;border:0;background:var(--fill2);border-radius:10px;padding:8px 10px;font-size:15px;resize:vertical;min-height:84px}
+.rv-pop .sact{margin-top:10px;flex-wrap:wrap}.rv-pop .sact .btn{flex:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -284,6 +305,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
   <button id="bell" class="ib" aria-label="الإشعارات" hidden><svg class="i" viewBox="0 0 24 24" style="width:21px;height:21px"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellN" class="badge" hidden></i></button>
   <button id="xls" class="ib" aria-label="تصدير Excel" title="تصدير Excel" hidden><svg class="i" viewBox="0 0 24 24" style="width:21px;height:21px"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
   <button id="teamBtn" class="ib" aria-label="الفريق" title="الفريق والأدوار" hidden><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"/></svg></button>
+  <button id="impBtn" class="ib" aria-label="استيراد خطة مهام" title="استيراد خطة مهام" hidden><svg class="i" viewBox="0 0 24 24" style="width:21px;height:21px"><path d="M12 3v12M7.5 10.5L12 15l4.5-4.5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
   <button id="newBtn" class="btn pri new" hidden><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 5v14M5 12h14"/></svg><span>مهمة جديدة</span></button>
   <span id="meAv"></span>
 </div></header>
@@ -300,7 +322,11 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
     <main>
       <div class="lh">
         <h2 id="lt">كل المهام</h2>
-        <div class="lhr"><div class="seg" id="mineSeg" role="group" aria-label="نطاق العرض" hidden><button data-mine="1">مهامي فقط</button><button data-mine="0">كل الفريق</button></div>
+        <div class="lhr"><label class="sortw">المسؤول <select id="fWho" style="max-width:170px"><option value="">الكل</option></select></label>
+        <label class="sortw">الموعد <select id="fDue"><option value="">الكل</option><option value="late">متأخرة</option><option value="today">اليوم</option><option value="week">خلال 7 أيام</option><option value="month">هذا الشهر</option><option value="none">بدون موعد</option><option value="range">فترة محددة…</option></select></label>
+        <span id="fRange" class="sortw" hidden>من <input type="date" id="fFrom" class="fdate" aria-label="من تاريخ"> إلى <input type="date" id="fTo" class="fdate" aria-label="إلى تاريخ"></span>
+        <button id="fClr" class="btn" style="min-height:30px;font-size:13px;padding:0 12px" hidden>مسح الفلاتر</button>
+        <div class="seg" id="mineSeg" role="group" aria-label="نطاق العرض" hidden><button data-mine="1">مهامي فقط</button><button data-mine="0">كل الفريق</button></div>
         <label class="sortw">ترتيب حسب
           <select id="sort"><option value="priority">الأولوية</option><option value="status">الحالة</option><option value="updated">آخر تحديث</option><option value="due">تاريخ النهاية</option></select>
         </label></div>
@@ -316,6 +342,11 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
 <div id="alert" class="alert" hidden><div class="abox" id="abox" role="alertdialog" aria-modal="true"></div></div>
 <div id="pop" class="pop" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="rvLayer" class="rvlayer"></div>
+<button id="rvFab" class="rv-fab" hidden aria-label="ملاحظات المراجعة"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>ملاحظات<i id="rvN" class="badge" hidden></i></button>
+<div id="rvMenu" class="rv-menu" hidden></div>
+<div id="rvHint" class="rv-hint" hidden>انقر على الموضع المقصود لإضافة الملاحظة · Esc للإلغاء</div>
+<div id="rvPop" class="rv-pop" hidden></div>
 <datalist id="tracks"></datalist>
 
 <script>
@@ -345,22 +376,26 @@ const I={check:'<path d="M5 12.5l4.5 4.5L19 7"/>',x:'<path d="M6 6l12 12M18 6L6 
 const ST={not_started:['لم تبدأ','var(--grey)'],in_progress:['قيد التنفيذ','var(--blue)'],on_hold:['متوقفة','var(--orange)'],done:['مكتملة','var(--green)']};
 const PR={high:['عالية','#f56300','!!!'],medium:['متوسطة','#d9a300','!!'],low:['منخفضة','var(--grey)','!']};
 const PRANK={high:0,medium:1,low:2},SRANK={in_progress:0,not_started:1,on_hold:2,done:3};
-const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات',email_subject:'موضوع البريد',email_from:'المرسل',email_date:'تاريخ البريد'};
+const FIELDS={title:'اسم المهمة',track:'المسار',project_linked:'الربط بمشروع',project:'المشروع',source:'مصدر المهمة',source_other:'المصدر الآخر',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات',email_subject:'موضوع البريد',email_from:'المرسل',email_date:'تاريخ البريد'};
 
 let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,edit:false,name:''},teamLoaded=false;
 // page role decides: only the owner and Editors set as «مدير» in the team get manager tools; everyone else works as a member
-function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&m?.role==='manager'&&!m.removed));$('#newBtn').hidden=$('#teamBtn').hidden=!ME.admin}
+function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&m?.role==='manager'&&!m.removed));$('#newBtn').hidden=$('#teamBtn').hidden=$('#impBtn').hidden=!ME.admin}
 const T=new Map(),W=new Map();
-let TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
-const F={q:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
+const PROJ_DEFAULT=[["PRJ-102","التحول السحابي للبنية التحتية"],["C0000141","إدارة مشروع وجودة نظام تخطيط الموارد المؤسسية"],["C0000078","إسناد طبقة التكامل (Integration Layer platform)و نظام الدخول الموحد (SSO)"],["P0000002","إعداد وتنفيذ مقياس موهبة للسمات الشخصية للموهوبين"],["C0000135","التوقيع الرقمي"],["C0000153","الخدمات مدارة لتقنية المعلومات للمدارس المركزية والمدارس الملحقة"],["C0000133","تقديم خدمات مدارة لتقنية المعلومات للمدارس المركزية والمدارس الملحقة – المرحلة الأولى"],["C0000136","تقديم خدمات مدارة لنظام الحضور والانصراف الإلكتروني حضوري بوزارة التعليم"],["C0000118","تقييم الحلول الرقمية لشركة رافد"],["C0000128","تنفيذ نظام إدارة المشاريع الموحد لشركة THC"],["C0000130","تنفيذ نظام الموارد المؤسسية (SAP) PWC"],["C0000127","توريد وتركيب وتنفيذ نظام IBM Maximo EAMS لإدارة الأصول المؤسسية"],["C0000104","خدمات إدارة وتشغيل وتحسين مكتب البنية المؤسسية وإدارة الجودة ومراقبة الاداء في وزارة التعليم"],["C0000152","خدمات وعمليات مركز إدارة الامن السيبراني"],["C0000134","رافد منصة النقل التعليمي"],["C0000129","رخص كونفين"],["P0000009","رخصة أوتوكاد"],["C0000140","صوت العميل"],["C0000066","عقد مبادرة تحديث معايير تقييم أداء المعلمين"],["C0000076","عقد مبادرة رحلة التعليم الشامل في التعليم العام للطلاب ذوي الإعاقة"],["C0000074","عقد مبادرة مختبرات العلوم والتقنية والهندسة والرياضيات والفنون في مدارس محددة"],["C0000085","عملية تطوير نظام الحضور و الانصراف الالكتروني بوزارة التعليم"],["C0000069","مبادرة التوسع في اختبارات تحديد الطلاب الموهوبين"],["P0000008","مشروع النظام الذكي للحضور والانصراف"],["C0000125","مشروع توريد أجهزة الحاسب الالي"],["C0000038","مشروع نظام إدارة الوثائق والمراسلات الإلكترونية بوزارة التعليم"],["C0000143","نظام المراجعة الداخلية"],["C0000072","إحلال وتجديد نظام التصدي للهجمات الأمنية (DDOS) في وزارة التعليم"],["C0000055","إسناد مشروع خدمات وتطوير وتحسين نظام الميزانية"],["C0000100","الاستراتيجية الرقمية للتعليم العام"],["C0000098","البوابة الموحدة لخدمات وزارة التعليم"],["C0000116","البوابة الوطنية للقبول الموحد"],["C0000137","المدرسة السعودية الافتراضية"],["C0000131","المنصة الوطنية للقبول الموحد 02"],["C0000151","المنظومة التقنية لمناهج الثقافة والفنون"],["C0000091","انشاء مركز عمليات الأنظمة والشبكات في قطاع التعليم"],["C0000046","بناء نظام الكتروني لمبادرة الرياضة الذهن"],["C0000144","بناء وإدارة منصة إلكترونية للمحاكاة التعليمية والتداول الافتراضي للسوق المالية"],["C0000064","تأسيس وتطوير وحوكمة العمليات لإدارة التعليم الإلكتروني والتعليم عن بعد"],["C0000126","تشغيل منصات الابتعاث الثقافي"],["C0000092","تصميم الخدمات الإلكترونية لبرنامج التأشيرة التعليمية وتطويرها وتشغيلها (2023)"],["C0000149","تطوير المقررات الإلكترونية وفق المعايير المعتمدة للمرحلة المتوسطة والمرحلة الابتدائية العليا"],["C0000093","تطوير ودعم منظومة سفير و الخدمات الجامعية بوزارة التعليم"],["C0000103","تقديم الخدمات المدارة للدعم والصيانة والتحسين والتشغيل لنظام المعلومات التعليمية"],["C0000090","تقديم دراسة لمشروع تطوير الخدمات السحابية التعليمية"],["C0000023","تنفيذ برنامج دعم زمالة مرحلة مابعد الدكتوراه (المرحلة الأولى)"],["P0000003","تنفيذ مبادرة برنامج التغذية المدرسية الصحية"],["C0000011","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات الإستثمار وريادة الأعمال لعام 2017"],["C0000012","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات إنشاء والتحول لشركات الإكتتاب العام لعام 2017"],["C0000013","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات إنشاء والتحول لشركات الإكتتاب العام لعام 2017 (رأس مالي)"],["C0000115","تنفيذ مشروع الخطة الاستراتيجية للقوى العاملة في وزارة التعليم واداراة التعليم والمدراس"],["P0000004","خدمات استشارية لتقيم وتطوير منصة لإدارة برنامج الابتعاث لوزارة التعليم العالي بدولة الكويت"],["C0000073","دعم وتطوير منظومتي سفير وجامعة"],["C0000028","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2019)"],["C0000062","عقد تنفيذ مشروع تطوير محتوى إلكتروني تسويقي للعودة للدراسة"],["C0000031","عقد تنفيذ مشروع تقديم خدمات التطوير والدعم الفني والصيانة والتشغيل لانظمة سفير (2019)"],["C0000030","عقد تنفيذ مشروع تقديم خدمات وتشغيل وتطوير التطبيقات والبوابات في وزارة التعليم (2019)"],["C0000063","عقد تنفيذ مشروع نشر محتويات إلكترونية تسويقية للعودة للمدارس"],["C0000081","عملية الصيانة والدعم الفني لأنظمة إدارة الموارد الإدارية والمالية بوزارة التعليم"],["C0000004","مبادرة انشاء وتطوير نظام الخدمات الرقمية ونظم المعلومات الجغرافية لعام 2017"],["C0000036","مبادرة تطوير برامج حضانات ورياض الأطفال والتوسع في خدماتها لتشمل جميع مناطق المملكة -المراس الافتراضية(الروضة الرقمية"],["C0000006","مبادرة مركز تطوير تقنيات نظم المعلومات الصحية (2017-C)"],["C0000008","مبادرة مركز تطوير تقنيات نظم المعلومات الصحية (2017-O)"],["C0000026","مبادرة مشروع الشراكة بين الجامعات والقطاع الخاص"],["C0000121","مبادرة منصة تراخيص الجامعات الخاصة"],["C0000020","مشاريع مبادرة انشاء وتطوير نظام الخدمات الرقمية ونظم المعلومات الجغرافية (2018-O)"],["C0000007","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة -2017-C)"],["C0000018","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة 2018-C)"],["C0000019","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة 2018-O)"],["C0000015","مشروع التطوير والاشراف على تقنية المعلومات بوزارة التعليم"],["C0000025","مشروع برنامج البحوث في العلوم الاجتماعية للمرحلة الاولى"],["C0000039","مشروع بناء تصنيف سعودي موحد للمستويات والتخصصات التعليمية بين معهد البحوث والخدمات الاستشارية بجامعة الأمير سطام بن عبدالعزيز وشركة تطوير لتقنيات التعليم"],["C0000021","مشروع تطوير إحصاءات التعليم وبناء قواعد بيانات الخريجين وبيانات البحث العلمي (2018)"],["C0000037","مشروع تعليم المهارات الرقمية لطلاب التعليم العام"],["C0000034","مشروع تنفيذ برنامج دعم زمالة مرحلة ما بعد الدكتوراه (المرحلة الثانية)"],["C0000109","مشروع خدمات مدارة لتحسين وتشغيل المنصة التعليمية"],["C0000051","مشروع نظام التخطيط الاستراتيجي للقوى العاملة"],["C0000148","منصة برنامج الماجستير المهني"],["C0000108","إدارة القسائم التعليمية لطلاب التربية الخاصة"],["C0000124","إدارة شراء الخدمات التعليمية للطلبة ذوي الإعاقة"],["P0000001","إدارة مشروع القسائم التعليمية لطلبة المدارس المسائية لمعالجة الآثار المترتبة على إزالة الأحياء العشوائية في مدينة جدة"],["C0000080","إسناد عملية إحلال وتجديد تراخيص الأنظمة التشغيلية للبنية التحتية في وزارة التعليم"],["C0000146","الخدمات المدارة لدعم وصيانة بوابة التعليم والتطبيقات والأنظمة الرقمية"],["C0000145","الخدمات المدارة للبنية التحتية وخدمات المستفيدين"],["C0000071","الخدمات المدارة للفصول التفاعلية للمدارس التابعة لوزارة التعليم"],["C0000094","تأمين رسائل نصية SMS مع تقديم الدعم الفني للنظام الداخلي في وزارة التعليم"],["C0000070","تجديد الدعم الفني لمنتجات سيسكو"],["C0000111","تجديد الرخص لمنتجات النسخ الاحتياطي في وزارة التعليم والجامعات الحكومية"],["C0000056","تجديد ترخيص نظام PEGA لوزارة التعليم"],["C0000119","تجديد رخص الخوادم والأنظمة بوزارة التعليم"],["C0000106","تجديد رخص منتجات مايكروسوفت لحلول التعليم بالوزارة وإدارات التعليم والمدارس"],["C0000097","تجديد و تطوير البنية التحتية بوزارة التعليم"],["C0000110","تجديد وإحلال رخص أوراكل في وزارة التعليم والجامعات الحكومية"],["C0000047","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للوزارة وإدارات التعليم والمدارس"],["C0000052","تشغيل مركز خدمات الإبتعاث"],["C0000147","تطوير وتشغيل المنظومة الرقمية لشاغلي الوظائف التعليمية"],["C0000112","تقديم الخدمات المدارة لأنظمة إدارة الموارد الإدارية والمالية والاستحقاق المحاسبي بوزارة التعليم"],["C0000120","تقديم الخدمات المدارة لأنظمة المعلومات والمنصة التعليمية"],["C0000113","تقديم الخدمات المدارة للأجهزة التقنية وملحقاتها في إدارات التعليم والمباني والمدارس التابعة لها"],["C0000099","تقديم الخدمات المدارة للتحسين والتشغيل والدعم الفني لأنظمة الميزانية بوزارة التعليم"],["C0000087","تقديم الخدمات لتطوير وتحديث وصيانة التطبيقات والأنظمة والقنوات الرقمية المساندة لوزارة التعليم"],["C0000042","تقديم خدمات البنية التحتية لوزارة التعليم"],["C0000139","تقديم خدمات أمنية سيبرانية"],["C0000114","تقديم خدمات مدارة لمركز الدعم الموحد"],["C0000132","حماية دوائر الأنترنت لمدارس وإدارات التعليم"],["C0000117","حماية دوائر الانترنت لمدارس وإدارات ومكاتب التعليم"],["C0000089","خدمات تشغيل البنية التحتية في وزارة التعليم"],["C0000088","خدمات تقديم الدعم التقني والفني لوزارة التعليم"],["C0000068","مشروع خدمات الدعم الفني لتقنية المعلومات لوزارة التعليم"],["C0000095","مشروع دعم وتشغيل عمليات الإدارة العامة للتعليم الإلكتروني والتعليم عن بعد"],["P0000005","منصة الابتعاث المرحلة الثانية لوزارة الثقافة"],["C0000054","اسناد مشروع خدمات إدارة الموارد الادارية والمالية2021"],["C0000049","الاحتياج الخاص بالمتطلبات التقنية لمقر مركز الاشراف الدراسي الموحد للمبتعثين"],["C0000048","تجديد الدعم الفني والرخص لتراخيص أوراكل بوزارة التعليم"],["C0000065","تجديد الرخص والدعم الفني المتقدم لمنتجات البيئة الافتراضية في الجامعات الحكومية"],["C0000045","تجديد الرخص والدعم الفني للتراخيص أوراكل للجامعات الحكومية"],["C0000060","تجديد الرخص والدعم الفني لمنتجات النسخ الاحتياطي"],["C0000096","تجديد تراخيص (PEGA) لوزارة التعليم"],["C0000107","تجديد تراخيص أجهزة وأنظمة مكافحة الفيروسات والهجمات الأمنية المتقدمة في وزارة التعليم والجامعات الحكومية"],["C0000086","تجديد تراخيص نظام Aris بوزارة التعليم"],["C0000044","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للجامعات الحكومية"],["C0000014","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للجامعات الحكومية (2017)"],["C0000083","تشغيل و تطوير المكتبة الرقمية السعودية بوزارة التعليم"],["C0000102","تقديم الخدمات المدارة لدعم وصيانة الأجهزة التقنية و ملحقاتها في إدارات التعليم والمباني التابعة لها"],["C0000084","تقديم الخدمات المدارة لدعم وصيانة الأجهزة التقنية وملحقاتها في إدارات التعليم والمباني التابعة لها (2022)"],["C0000059","تقديم خدمات استشارية تقنية لمنظومة البحث والابتكار وريادة الأعمال"],["C0000043","تقديم خدمات الدعم الفني لوزارة التعليم (2020)"],["C0000057","تقديم خدمات الدعم والصيانة للأجهزة التقنية وملحقاتها في إدارات التعليم والمباني التابعة لها 2021"],["C0000058","توريد ترخيص Cisco Webex لوزارة التعليم"],["C0000075","توريد وتركيب شبكة المسح الأمني بمبانى وزارة التعليم"],["C0000067","توريد وتركيب وتجهيز معهد التطوير والتدريب بمقر جامعة الامام محمد بن سعود الاسلامية - المرحلة الثالثة"],["C0000082","خدمات الدعم والصيانة لنظام المعلومات التعليمية"],["C0000053","خدمات الطباعة المدارة لتقنية المعلومات"],["C0000001","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2017)"],["C0000017","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2018)"],["C0000041","عقد تنفيذ مشروع احتياجات تسجيل دروس المراجعة للمدرسة الإفتراضية"],["C0000029","عقد تنفيذ مشروع تقديم خدمات الدعم الفني بوزراة التعليم (2019)"],["C0000032","لتنفيذ مشروع تقديم خدمات الدعم والصيانة للمعامل والفصول الذكيةوالأجهزة التقنية في المدارس وإدارات التعليم(المرحلة الثاني)"],["C0000003","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2017-285000000)"],["C0000002","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2017-81600000)"],["C0000024","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2018- 1121859795)"],["C0000040","مبادرة التطوير الفني والدعم التقني لمكتب البحث والتطوير"],["C0000077","مبادرة الملف الرقمي الموحد للطالب"],["C0000027","مبادرة تشغيل مكتب البحث و التطوير (المرحلة الثانية)"],["C0000005","مبادرة توفير ورش فنية بالمدارس لتدريب الطلاب على المهن وتعزيز الإتجاهات الإيجابية نحو المهن (2017)"],["C0000035","مبادرة توفير ورش فنية بالمدارس لتدريب الطلاب على المهن وتعزيز الإتجاهات الإيجابية نحو المهن (2019)"],["C0000050","مشروع التكميلي لاعمال الشبكة السلكيه و الاسلكية و نظام الهاتف و المعلومات لمبنى التحول الرقمي الجديد"],["C0000022","مشروع الدعم والصيانة لمعامل الحاسب الآلي والفصول الذكية (المرحلة الاولى)"],["C0000016","مشروع تشغيل مكتب البحث والابتكار بوزارة التعليم (2018)"],["C0000079","مشروع تشغيل وتطوير مركز خدمات الابتعاث"],["C0000009","مشروع توحيد دعم رخص اوراكل في الجامعات (2017)"],["C0000010","مشروع توحيد رخص ودعم الشبكات والبيئة الافتراضية والنسخ الاحتياطي ومكافحة الفيروسات في الجامعات (2017)"],["C0000061","مشروع خدمات البنية التحتية لوزارة التعليم"],["C0000033","مشروع خدمة اختبار الاختراق وفحص الثغرات الأمنية بوزارة التعليم (2019)"],["C0000138","تنفيذ وبناء مصطلحات الأعمال والمرحلة الأولى من دليل بيانات الوزارة"],["P0000007","مشروع استضافة وتوفير رخص قناة عين"],["P0000006","منصة الابتعاث الثقافي"]].map(([no,name])=>({no,name}));
+const SRC={sector:'رئيس القطاع',holding:'القابضة',ceo:'الرئيس التنفيذي',pmo:'مكتب ال PMO',other:'مصدر آخر'};
+const srcLabel=t=>t?.source==='other'?(t.source_other||'مصدر آخر'):(SRC[t?.source]||'');
+let PROJ=PROJ_DEFAULT,TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
+const F={q:'',due:'',dfrom:'',dto:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
 let savedMine=false;
 try{const sv=JSON.parse(localStorage.getItem('pmo-f')||'{}');savedMine='mine' in sv;Object.assign(F,sv,{q:''});if(F.scope==='mine'){F.scope='all';F.mine=true;savedMine=true}}catch{}
 if(!['priority','status','updated','due'].includes(F.sort))F.sort='priority';
 const saveF=()=>{try{localStorage.setItem('pmo-f',JSON.stringify({scope:F.scope,sort:F.sort,view:F.view,mine:F.mine}))}catch{}};
 
-const nm=id=>!id?'سجل سابق':(NAMES[id]?.name||(id===ME.id?'أنت':'عضو في الفريق'));
+const nm=id=>!id?'سجل سابق':(NAMES[id]?.name||TEAM.members?.[id]?.label||(id===ME.id?'أنت':'عضو في الفريق'));
 const names=ids=>(ids||[]).map(nm).join('، ')||'—';
 const av=(id,cls='')=>{const p=id&&NAMES[id];if(p?.avatarUrl)return`<img class="av ${cls}" src="${esc(p.avatarUrl)}" alt="" title="${esc(nm(id))}">`;return`<span class="av ${cls}" style="background:${id?'var(--grey)':'var(--fill)'}" title="${esc(nm(id))}">${id?esc(nm(id).trim().charAt(0)):''}</span>`};
+const who=ids=>{ids=ids||[];if(!ids.length)return'<span class="muted">—</span>';const full=names(ids);const first=nm(ids[0]);return`<span class="who" title="${esc(full)}">${ids.length>1?avs(ids):av(ids[0])}<span class="wn">${esc(first)}${ids.length>1?`<small>+${ids.length-1}</small>`:''}</span></span>`};
 const avs=ids=>{ids=ids||[];return ids.length?`<span class="avs">${ids.slice(0,3).map(i=>av(i)).join('')}${ids.length>3?`<span class="av" style="background:var(--ink3)">+${ids.length-3}</span>`:''}</span>`:'<span class="muted">—</span>'};
 
 function toast(m,o={}){const t=$('#toast');t.innerHTML='';const s=document.createElement('span');s.textContent=m;t.append(s);
@@ -463,8 +498,9 @@ function base(){
   if(F.scope==='late')a=a.filter(isLate);
   if(F.scope==='ext')a=a.filter(t=>t.ext.length);
   if(F.track)a=a.filter(t=>(t.track||'بدون مسار')===F.track);
-  if(F.who)a=a.filter(t=>(t.assignees||[]).includes(F.who));
-  if(q)a=a.filter(t=>[t.title,t.track,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,t.email_subject,t.email_from,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
+  if(F.who==='__none')a=a.filter(t=>!(t.assignees||[]).length);else if(F.who)a=a.filter(t=>(t.assignees||[]).includes(F.who));
+  if(F.due){const td=today();a=a.filter(t=>{const d=t.due_date||'';switch(F.due){case'late':return isLate(t);case'today':return d===td;case'week':return!!d&&d>=td&&daysBetween(td,d)<=7;case'month':return d.slice(0,7)===td.slice(0,7);case'none':return!d;case'range':return!!d&&(!F.dfrom||d>=F.dfrom)&&(!F.dto||d<=F.dto)}return true})}
+  if(q)a=a.filter(t=>[t.title,t.track,srcLabel(t),t.project?.name,t.project?.no,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,t.email_subject,t.email_from,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
   return a;
 }
 const num=v=>{const n=parseFloat(v);return isNaN(n)?1e9:n};
@@ -528,10 +564,12 @@ function paint(){
   $('#tracks').innerHTML=Object.keys(tr).filter(k=>k!=='بدون مسار').map(k=>`<option value="${esc(k)}">`).join('');
   // header of list
   const B=base(),V=visible();
-  const title=F.track||(F.who?nm(F.who):'')||({all:F.mine?'مهامي':'كل المهام',late:'المتأخرة',ext:'طلبات التمديد'}[F.scope]||'كل المهام');
+  const title=F.track||(F.who==='__none'?'بدون مسؤول':F.who?nm(F.who):'')||({all:F.mine?'مهامي':'كل المهام',late:'المتأخرة',ext:'طلبات التمديد'}[F.scope]||'كل المهام');
   $('#lt').innerHTML=`${esc(title)}<small>${V.length}</small>`;
   $('#tabs').innerHTML=[['','الكل',B.length],...Object.entries(ST).map(([k,[l]])=>[k,l,B.filter(t=>t.status===k).length])].map(([k,l,n])=>`<button data-tab="${k}" aria-pressed="${F.status===k}">${l}<small>${n}</small></button>`).join('');
   $('#sort').value=F.sort;
+  {const ids=roster().sort((a,b)=>nm(a).localeCompare(nm(b),'ar'));const html='<option value="">الكل</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(nm(id))}</option>`).join('')+'<option value="__none">بدون مسؤول</option>';const s=$('#fWho');if(s.dataset.h!==html){s.innerHTML=html;s.dataset.h=html}s.value=F.who;if(s.value!==F.who)s.value='';s.classList.toggle('on',!!F.who)}
+  $('#fDue').value=F.due;$('#fDue').classList.toggle('on',!!F.due);$('#fRange').hidden=F.due!=='range';$('#fFrom').value=F.dfrom;$('#fTo').value=F.dto;$('#fClr').hidden=!(F.who||F.due);
   document.querySelectorAll('.tb .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
   $('#mineSeg').hidden=!ME.id;document.querySelectorAll('#mineSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mine==='1')===F.mine));
   $('#banner').innerHTML=ME.id&&!ME.edit&&roleOf(ME.id)==='manager'&&member(ME.id)?`<div class="callout banner">${ic(I.alert,'color:var(--orange);flex:none;margin-top:2px')}<div><b>عُيّنت بدور «مدير»</b><br><span style="color:var(--ink2)">لتتمكن من إنشاء المهام وإسنادها، اطلب من مالك الرابط تغيير مشاركتك إلى صلاحية «محرر» من زر Share.</span></div></div>`:'';
@@ -539,19 +577,20 @@ function paint(){
   if(!loaded){}
   else if(!V.length){$('#list').innerHTML=`<div class="list empty">${ic(I.check)}<b>${A.length?'لا توجد نتائج':F.mine?'لا توجد مهام مسندة إليك':'لا توجد مهام بعد'}</b>${A.length?'جرّب تغيير التصفية أو البحث.':F.mine?'اختر «كل الفريق» لعرض مهام الجميع.':ME.admin?'أضف أول مهمة من زر «مهمة جديدة».':'ستظهر المهام هنا عندما يسندها المدير.'}</div>`}
   else if(F.view==='board'){
-    $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="lane" data-col="${k}"><h3><i style="background:${c}"></i>${l}<small>${L.length}</small></h3>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}</div>${t.progress&&t.status!=='done'?`<div class="bar"><span style="width:${t.progress}%;background:${c}"></span></div>`:''}<div class="kr">${avs(t.assignees)}${dueHtml(t)}</div></article>`).join('')}</section>`}).join('')}</div>`;
+    $('#list').innerHTML=`<div class="board">${Object.entries(ST).map(([k,[l,c]])=>{const L=V.filter(t=>t.status===k);return`<section class="lane" data-col="${k}"><h3><i style="background:${c}"></i>${l}<small>${L.length}</small></h3>${L.map(t=>`<article class="kc ${t.status==='done'?'done':''} ${isLate(t)?'late':''}" data-id="${esc(t.id)}" draggable="${canUpd(t)}"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${prjTag(t)}${t.track?`<span>${esc(t.track)}</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}</div>${t.progress&&t.status!=='done'?`<div class="bar"><span style="width:${t.progress}%;background:${c}"></span></div>`:''}<div class="kr">${who(t.assignees)}${dueHtml(t)}</div></article>`).join('')}</section>`}).join('')}</div>`;
   }else{
     $('#list').innerHTML=`<div class="list" role="table"><div class="row hd" role="row"><span>#</span><span></span><span>المهمة</span><span>الحالة</span><span>الأولوية</span><span>المسؤول</span><span>الموعد</span><span class="c-coord">جهة التنسيق</span><span>آخر تحديث</span></div>${V.map((t,i)=>`<div class="row ${t.status==='done'?'done':''}" role="row">
       <span class="idx">${i+1}</span>${ringBtn(t)}
-      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.email_subject?`<span title="${esc('بريد: '+t.email_subject)}">${ic(I.mail,'width:13px;height:13px;vertical-align:-2px')} بريد</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
-      <span class="tc c-st">${stSel(t)}</span><span class="tc c-pr">${cap(PR,t.priority)}</span><span class="tc c-who">${avs(t.assignees)}</span><span class="tc c-due">${dueHtml(t)}</span><span class="tc c-coord coord">${esc(t.coordination_with||'—')}</span><span class="tc c-upd upd">${esc(ago(t.upd))}</span>
-      <div class="mob">${stSel(t)}${t.priority!=='low'?cap(PR,t.priority):''}${avs(t.assignees)}${t.due_date?dueHtml(t):''}</div></div>`).join('')}</div>`;
+      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${prjTag(t)}${t.track?`<span>${esc(t.track)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.email_subject?`<span title="${esc('بريد: '+t.email_subject)}">${ic(I.mail,'width:13px;height:13px;vertical-align:-2px')} بريد</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
+      <span class="tc c-st">${stSel(t)}</span><span class="tc c-pr">${cap(PR,t.priority)}</span><span class="tc c-who">${who(t.assignees)}</span><span class="tc c-due">${dueHtml(t)}</span><span class="tc c-coord coord">${esc(t.coordination_with||'—')}</span><span class="tc c-upd upd">${esc(ago(t.upd))}</span>
+      <div class="mob">${stSel(t)}${t.priority!=='low'?cap(PR,t.priority):''}${who(t.assignees)}${t.due_date?dueHtml(t):''}</div></div>`).join('')}</div>`;
   }
   // bell
   const N=notes();const nb=$('#bellN');nb.hidden=!N.length;nb.textContent=N.length;
   document.title=(N.length?`(${N.length}) `:'')+'متابعة مهام PMO';
   if(!$('#pop').hidden)paintPop();
   if(D&&!D.dirty&&!D.busy)paintSheet();
+  rvPaint();
 }
 
 /* ---------- sheet ---------- */
@@ -571,6 +610,31 @@ function area(t,k){
   if(!ME.admin)return v?`<div class="cell st"><span>${FIELDS[k]}</span><div class="ro">${esc(v)}</div></div>`:'';
   return`<label class="cell st"><span>${FIELDS[k]}</span><textarea data-f="${k}" rows="2" placeholder="—">${esc(v)}</textarea></label>`;
 }
+const prjTag=t=>t.project?.name?`<span style="color:var(--acc)">${esc(t.project.no)} · ${esc(t.project.name)}</span>`:'';
+function prjList(q){
+  q=(q||'').trim().toLowerCase();
+  if(!PROJ.length)return'<div class="fm" style="padding:12px">لم تُضف قائمة المشاريع بعد.</div>';
+  const L=PROJ.filter(p=>!q||String(p.no).toLowerCase().includes(q)||String(p.name||'').toLowerCase().includes(q)).slice(0,60);
+  return L.map(p=>`<button data-prjno="${esc(p.no)}"><span class="rtag">${esc(p.no)}</span><span class="lbl">${esc(p.name)}</span></button>`).join('')||'<div class="fm" style="padding:12px">لا يوجد مشروع بهذا الاسم أو الرقم.</div>';
+}
+function srcBlock(t){
+  const em=()=>cell(t,'email_subject','text')+cell(t,'email_from','text')+cell(t,'email_date','date');
+  if(!ME.admin){const l=srcLabel(t),e=em();return l||e?`<div class="gh"><span>${FIELDS.source}</span></div><div class="grp">${l?`<div class="cell"><span class="lbl">${esc(l)}</span></div>`:''}${e}</div>`:''}
+  const v=fv(t,'source');
+  let h=`<div class="gh"><span>${FIELDS.source}</span></div><div class="grp"><label class="cell"><span>المصدر</span><select data-srcsel="1" aria-label="مصدر المهمة" style="color:${v?'var(--ink)':'var(--ink3)'}"><option value="" ${v?'':'selected'} disabled>اختر المصدر</option>${Object.entries(SRC).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+  if(v==='other')h+=`<label class="cell"><span>حدّد المصدر</span><input data-f="source_other" type="text" value="${esc(fv(t,'source_other'))}" placeholder="اكتب اسم الجهة"></label>`;
+  return h+em()+'</div><div class="gf">إذا وصلت المهمة بالبريد اكتب موضوعه ليسهل الرجوع للرسالة والبحث بها (اختياري).</div>';
+}
+function projBlock(t){
+  if(!ME.admin){const p=t?.project;return p?.name?`<div class="gh"><span>المشروع</span></div><div class="grp"><div class="cell"><span class="rtag">${esc(p.no)}</span><span class="lbl">${esc(p.name)}</span></div></div>`:''}
+  const pl=fv(t,'project_linked'),pj=fv(t,'project')||null;
+  let h=`<div class="gh"><span>الربط بمشروع</span></div><div class="grp"><div class="cell st"><span>هل المهمة مربوطة بمشروع؟</span><div class="segf" role="group">${[['1','نعم'],['0','لا']].map(([v,l])=>`<button data-projseg="${v}" aria-pressed="${pl===(v==='1')}">${l}</button>`).join('')}</div></div>`;
+  if(pl===true){
+    if(pj?.name)h+=`<div class="cell"><span class="rtag m">${esc(pj.no)}</span><span class="lbl">${esc(pj.name)}</span><button class="rm" data-prjrm="1" aria-label="تغيير المشروع">${ic(I.x,'width:14px;height:14px')}</button></div>`;
+    else h+=`<label class="cell addc"><span class="plus">${ic(I.hash)}</span><input id="prjQ" type="text" placeholder="ابحث باسم المشروع أو رقمه" autocomplete="off" value="${esc(D.prjQ||'')}"></label><div class="res inl" id="prjR">${prjList(D.prjQ)}</div>`;
+  }
+  return h+'</div>';
+}
 function paintSheet(){
   if(!D)return;
   const t=D.id?eff(D.id):null;
@@ -588,10 +652,11 @@ function paintSheet(){
   }
   // details
   if(D.conflict)h+=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
+  h+=srcBlock(t)+projBlock(t);
   h+=`<div class="gh"><span>${FIELDS.assignees}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp">`;
   const perTxt=id=>{const p=t?.per?.[id];return p?`${ST[p.status]?.[0]||''} · ${p.status==='done'?100:(p.progress??0)}% · ${ago(p.at)}`:(t?'لم يحدّث بعد':'')};
   h+=asg.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([ttl(id),perTxt(id)].filter(Boolean).join(' · '))}</span></span>${adm?`<button class="rm" data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')||(adm?'':'<div class="cell muted">—</div>');
-  if(adm)h+=`<div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="${asg.length?'أضف زميلاً آخر…':'اختر زميلاً أو أكثر…'}" autocomplete="off" value="${esc(D.asgQ||'')}"></label><div class="res" id="asgR" hidden></div></div>`;
+  if(adm)h+=`<div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="${asg.length?'أضف زميلاً آخر…':'اختر زميلاً أو أكثر…'}" autocomplete="off" value="${esc(D.asgQ||'')}"></label><div class="res inl" id="asgR" hidden></div></div>`;
   h+=`</div>`;
   h+=`<div class="gh"><span>الجدول الزمني والأولوية</span></div><div class="grp">`;
   if(adm)h+=`<div class="cell st"><span>${FIELDS.priority}</span><div class="segf">${Object.entries(PR).map(([k,[l,c]])=>`<button data-pseg="${k}" style="--c:${c}" aria-pressed="${k===(fv(t,'priority')||'medium')}">${l}</button>`).join('')}</div></div>`;
@@ -599,8 +664,6 @@ function paintSheet(){
   h+=cell(t,'start_date','date')+cell(t,'due_date','date');
   if(!adm&&!t.start_date&&!t.due_date)h+=`<div class="cell"><span>المدة</span><span class="v">لم يحددها المدير بعد</span></div>`;
   h+=`</div><div class="gh"><span>التفاصيل</span></div><div class="grp">${cell(t,'track','text')}${cell(t,'coordination_with','text')}${area(t,'description')}${area(t,'expected_output')}${area(t,'closure_criteria')}${area(t,'notes')}</div>`;
-  {const em=cell(t,'email_subject','text')+cell(t,'email_from','text')+cell(t,'email_date','date');
-   if(em)h+=`<div class="gh"><span>${ic(I.mail,'width:14px;height:14px;vertical-align:-2px')} مصدر المهمة: بريد وارد</span></div><div class="grp">${em}</div>${adm?'<div class="gf">اختياري — املأه إذا وصلت المهمة عبر البريد، ليسهل الرجوع للرسالة والبحث بها.</div>':''}`}
   if(adm)h+=`<div class="sact"><button class="btn pri lg" id="fSave">${D.id?'حفظ التغييرات':'إنشاء المهمة'}</button></div>`;
   if(t){
     const canAdd=adm||mine(t),dn=t.subs.filter(s=>s.done).length;
@@ -618,6 +681,7 @@ function paintSheet(){
   }
   h+=`</div>`;
   const sc=$('#sheet').scrollTop;$('#sheet').innerHTML=h;$('#sheet').scrollTop=sc;
+  if(D.asgOpen&&$('#asgR'))searchPeople((D.asgQ||'').trim());
 }
 
 async function saveFields(force){
@@ -625,11 +689,15 @@ async function saveFields(force){
   for(const k of Object.keys(dr))if(typeof dr[k]==='string')dr[k]=dr[k].trim();
   const t=D.id?T.get(D.id):null,get=k=>k in dr?dr[k]:(t?.[k]??'');
   if(!get('title'))return bad('اكتب عنوان المهمة');
+  if(!D.id&&!get('source'))return bad('اختر مصدر المهمة');
+  if(get('source')==='other'&&!String(get('source_other')||'').trim())return bad('اكتب مصدر المهمة');
+  if(!D.id&&get('project_linked')==='')return bad('حدّد هل المهمة مربوطة بمشروع (نعم / لا)');
+  if(get('project_linked')===true&&!get('project')?.name)return bad('اختر المشروع من القائمة');
   if(!(get('assignees')||[]).length)return bad('أسند المهمة لزميل واحد على الأقل');
   if(get('start_date')&&get('due_date')&&get('due_date')<get('start_date'))return bad('تاريخ النهاية قبل تاريخ البداية');
   const at=nowIso();
   if(!D.id){
-    const id=rid('t'),data={title:'',track:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',email_subject:'',email_from:'',email_date:'',...dr,status:'not_started',progress:0,status_at:at,status_by:ME.id,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
+    const id=rid('t'),data={title:'',track:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',email_subject:'',email_from:'',email_date:'',...dr,status:'not_started',progress:0,status_at:at,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
     if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).set(data))){toast('تمت إضافة المهمة');D={id,base:clone(data),draft:{},dirty:false};paintSheet()}
     return;
   }
@@ -649,15 +717,160 @@ async function searchPeople(q){
   const box=$('#asgR');if(!box)return;
   const known=[...new Set([...roster(),...all().flatMap(t=>t.assignees||[])])].filter(id=>!TEAM.members?.[id]?.removed);
   let hits=known.map(id=>({id,name:nm(id)})).filter(p=>!q||p.name.includes(q)||ttl(p.id).includes(q));
-  if(U){const r=await U.search(q);for(const p of r)if(!hits.some(h=>h.id===p.id)){NAMES[p.id]=p;hits.push({id:p.id,name:p.name})}}
+  if(U){try{const r=await U.search(q)||[];for(const p of r){NAMES[p.id]={...NAMES[p.id],...p};if(!hits.some(h=>h.id===p.id))hits.push({id:p.id,name:p.name})}}catch(e){console.warn(e)}}
+  if(!$('#asgR')||($('#asgQ')?.value.trim()??'')!==q)return;
   const sel=D?.draft.assignees??(D?.id?T.get(D.id)?.assignees:[])??[];hits=hits.slice(0,12);
-  box.innerHTML=hits.map(h=>{const on=sel.includes(h.id);return`<button data-asg="${esc(h.id)}" aria-pressed="${on}">${av(h.id)}<span class="lbl">${esc(h.name||'عضو في الفريق')}${ttl(h.id)?`<span class="fm" style="display:block">${esc(ttl(h.id))}</span>`:''}</span><span class="chk ${on?'on':''}">${on?ic(I.check):''}</span></button>`}).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
-  box.hidden=false;
+  $('#asgR').innerHTML=hits.map(h=>{const on=sel.includes(h.id);return`<button data-asg="${esc(h.id)}" aria-pressed="${on}">${av(h.id)}<span class="lbl">${esc(h.name||'عضو في الفريق')}${ttl(h.id)?`<span class="fm" style="display:block">${esc(ttl(h.id))}</span>`:''}</span><span class="chk ${on?'on':''}">${on?ic(I.check):''}</span></button>`}).join('')||'<div class="fm" style="padding:12px">لا نتائج. يظهر الزميل بعد أن يفتح الرابط مرة واحدة، أو ابحث باسمه.</div>';
+  $('#asgR').hidden=false;
 }
 
 /* ---------- alerts & popover ---------- */
 function alertBox(html,wide){const b=$('#abox');b.className='abox'+(wide?' wide':'');b.innerHTML=html;$('#alert').hidden=false}
-function closeAlert(){$('#alert').hidden=true;TM=null}
+function closeAlert(){$('#alert').hidden=true;TM=null;IMP=null;RVL=false}
+/* ---------- review notes (pinned on the page, sent to the manager) ---------- */
+const RV=new Map();let RES={},RVhide=false,RVplace=false,RVdraft=null,RVL=false;
+try{RVhide=localStorage.getItem('pmo-rvhide')==='1'}catch{}
+const RVI={eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 4.5 10 6-.4.7-1.4 2-2.8 3.3M6.6 6.6C4.3 8 2.6 10.3 2 12c1 1.5 5 6 10 6 1.6 0 3-.4 4.3-1"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'};
+const rvAll=()=>{const o=[];for(const[uid,m]of RV)for(const[id,n]of Object.entries(m||{}))if(n&&!n.deleted)o.push({...n,id,uid,done:!!RES[id]?.done});return o.sort((a,b)=>(a.at||'').localeCompare(b.at||''))};
+const rvMine=()=>rvAll().filter(n=>ME.admin||n.uid===ME.id);
+function rvPaint(){
+  if(!ME.id||!db){$('#rvFab').hidden=true;return}
+  $('#rvFab').hidden=false;
+  const L=rvMine(),open=L.filter(n=>!n.done).length,b=$('#rvN');b.hidden=!(ME.admin&&open);b.textContent=open;
+  $('#rvLayer').innerHTML=RVhide?'':L.map((n,i)=>n.sheet||n.done?'':`<button class="rv-pin" data-rvpin="${esc(n.id)}" style="left:${+n.x||0}%;top:${+n.y||0}px" title="${esc(nm(n.uid))}: ${esc(String(n.text||'').slice(0,80))}">${i+1}</button>`).join('');
+  if(!$('#rvMenu').hidden)rvMenu();
+  if(RVL&&!$('#alert').hidden)rvListDlg();
+}
+function rvMenu(){
+  const L=rvMine(),o=L.filter(n=>!n.done).length;
+  $('#rvMenu').innerHTML=`<button id="rvAdd">${ic(I.plus)}<span><b>إضافة ملاحظة</b><small>انقر بعدها على الموضع المقصود في الصفحة</small></span></button><button id="rvHide">${ic(RVhide?RVI.eye:RVI.eyeoff)}<span><b>${RVhide?'إظهار العلامات':'إخفاء العلامات'}</b><small>${o} ملاحظات مفتوحة في هذه الصفحة</small></span></button><button id="rvList">${ic(RVI.list)}<span><b>كل الملاحظات</b><small>${o} مفتوحة · ${L.length-o} تمت معالجتها</small></span></button>`;
+  $('#rvMenu').hidden=false;
+}
+function rvStop(){RVplace=false;document.body.classList.remove('rv-placing');$('#rvHint').hidden=true}
+function rvAt(el,x,y){el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(12,Math.min(x-w/2,innerWidth-w-12))+'px';el.style.top=Math.max(12,Math.min(y+14,innerHeight-h-12))+'px'}
+function rvCompose(){
+  const p=$('#rvPop');
+  p.innerHTML=`<b style="font-size:15px">${ME.admin?'ملاحظة جديدة':'ملاحظة لمدير النظام'}</b>${RVdraft.ctx?`<div class="fm" style="margin:3px 0 8px">على: ${esc(RVdraft.ctx)}</div>`:'<div style="height:8px"></div>'}<textarea id="rvText" placeholder="اكتب ملاحظتك…"></textarea><div class="sact"><button class="btn pri" id="rvSave">إرسال</button><button class="btn" id="rvCancel">إلغاء</button></div>`;
+  rvAt(p,RVdraft.cx,RVdraft.cy);setTimeout(()=>$('#rvText')?.focus(),30);
+}
+async function rvWriteMine(fn){
+  const ref=db.doc('work/'+ME.id);
+  return queue(ref.path,async()=>{const s=await ref.get();const cur=s.exists?(s.data().rv||{}):{};const patch=fn(cur);if(s.exists)await ref.update({rv:patch});else await ref.set({tasks:{},rv:patch})});
+}
+async function rvSave(){
+  const text=($('#rvText')?.value||'').trim();if(!text)return bad('اكتب الملاحظة');
+  const id=rid('n'),{cx,cy,...d}=RVdraft,entry={...d,text,at:nowIso()};
+  if(await rvWriteMine(()=>({[id]:entry}))){$('#rvPop').hidden=true;RVdraft=null;toast(ME.admin?'أُضيفت الملاحظة':'أُرسلت الملاحظة لمدير النظام')}
+}
+function rvShow(id,x,y){
+  const n=rvAll().find(z=>z.id===id);if(!n)return;const r=RES[n.id];
+  $('#rvPop').innerHTML=`<div style="display:flex;gap:8px;align-items:center">${av(n.uid)}<b>${esc(nm(n.uid))}</b><span class="fm" style="margin-inline-start:auto">${esc(ago(n.at))}</span></div>${n.ctx?`<div class="fm" style="margin-top:6px">على: ${esc(n.ctx)}</div>`:''}<div style="margin-top:8px;white-space:pre-line">${esc(n.text)}</div>${n.done?`<div class="fm" style="margin-top:6px;color:var(--green)">تمت المعالجة · ${esc(nm(r?.by))} · ${esc(ago(r?.at))}</div>`:''}<div class="sact">${ME.admin?`<button class="btn ${n.done?'':'pri'}" data-rvres="${esc(n.id)}">${n.done?'إعادة فتح':'تمت المعالجة'}</button>`:''}${n.task&&T.has(n.task)?`<button class="btn" data-rvtask="${esc(n.task)}">فتح المهمة</button>`:''}${n.uid===ME.id?`<button class="btn red" data-rvdel="${esc(n.id)}">حذف</button>`:''}<button class="btn" id="rvCancel">إغلاق</button></div>`;
+  rvAt($('#rvPop'),x,y);
+}
+async function rvRes(id,done){
+  const ref=db.doc('config/review');
+  const ok=await queue('config/review',async()=>{const s=await ref.get();const r=clone(s.exists?s.data().res:{});r[id]={done,at:nowIso(),by:ME.id};await ref.set({res:r})});
+  if(ok)toast(done?'عُلّمت الملاحظة كمعالجة':'أُعيد فتح الملاحظة');
+}
+function rvListDlg(){
+  RVL=true;const L=rvMine(),sc=$('#abox .abody')?.scrollTop||0;
+  const row=n=>`<div class="lg" style="cursor:pointer" data-rvgo="${esc(n.id)}">${av(n.uid)}<div class="lt" style="flex:1;min-width:0"><b>${L.indexOf(n)+1}. ${esc(nm(n.uid))}</b> ${esc(n.text)}${n.ctx?`<span class="fm" style="display:block">على: ${esc(n.ctx)}</span>`:''}<time>${esc(fmtAt(n.at))}</time></div>${ME.admin?`<button class="btn" style="min-height:30px;font-size:13px;align-self:center;flex:none" data-rvres="${esc(n.id)}">${n.done?'إعادة فتح':'تمت'}</button>`:''}</div>`;
+  alertBox(`<div class="ab"><h3>ملاحظات المراجعة</h3><p>${ME.admin?'كل الملاحظات المرسلة من الفريق. انقر على ملاحظة للذهاب إلى موضعها.':'ملاحظاتك المرسلة لمدير النظام.'}</p></div><div class="abody">${[['مفتوحة',L.filter(n=>!n.done)],['تمت معالجتها',L.filter(n=>n.done)]].map(([h,a])=>`<div class="gh"><span>${h}</span><span>${a.length}</span></div><div class="grp">${a.map(row).join('')||'<div class="cell muted">لا شيء</div>'}</div>`).join('')}<div style="height:12px"></div></div><div class="abtns"><button class="b" data-aclose>تم</button></div>`,true);
+  const ab=$('#abox .abody');if(ab)ab.scrollTop=sc;
+}
+function rvGo(id){
+  const n=rvAll().find(z=>z.id===id);if(!n)return;closeAlert();
+  if(n.sheet&&n.task&&T.has(n.task))return openTask(n.task);
+  if(n.view&&n.view!==F.view){F.view=n.view;paint()}
+  if(RVhide){RVhide=false;try{localStorage.setItem('pmo-rvhide','0')}catch{}}
+  if(n.done){rvPaint();const y=+n.y||0;scrollTo({top:Math.max(0,y-innerHeight/2),behavior:'smooth'});return setTimeout(()=>rvShow(id,innerWidth/2,innerHeight/2-60),400)}
+  rvPaint();scrollTo({top:Math.max(0,(+n.y||0)-innerHeight/2),behavior:'smooth'});
+  setTimeout(()=>{const p=document.querySelector(`[data-rvpin="${CSS.escape(id)}"]`);if(p){p.classList.add('hl');setTimeout(()=>p.classList.remove('hl'),1500);const b=p.getBoundingClientRect();rvShow(id,b.left+14,b.bottom)}},450);
+}
+window.addEventListener('click',e=>{
+  if(!RVplace||e.target.closest('#rvFab,#rvMenu,#rvPop,#rvHint'))return;
+  e.preventDefault();e.stopPropagation();rvStop();
+  const t=e.target,inSheet=!!t.closest('#sheet');
+  const box=t.closest('.row:not(.hd),.kc,.w,.cell,.lane h3,.lh,.si,.sh,.scope,.hero h1,.tbin')||t;
+  const ctx=(box.innerText||box.textContent||'').replace(/\s+/g,' ').trim().slice(0,90);
+  const task=t.closest('[data-id]')?.dataset.id||t.closest('.row')?.querySelector('[data-open]')?.dataset.open||(inSheet?D?.id:'')||'';
+  const W0=document.documentElement.clientWidth;
+  RVdraft={x:Math.round(e.pageX/W0*1000)/10,y:Math.round(e.pageY),ctx,task,sheet:inSheet,view:F.view,cx:e.clientX,cy:e.clientY};
+  rvCompose();
+},true);
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-rvres],[data-rvdel],[data-rvtask],[data-rvpin],[data-rvgo],#rvFab,#rvAdd,#rvHide,#rvList,#rvSave,#rvCancel');
+  if(!g){if(!e.target.closest('#rvMenu'))$('#rvMenu').hidden=true;if(!e.target.closest('#rvPop')&&!RVdraft)$('#rvPop').hidden=true;return}
+  const d=g.dataset;
+  if(g.id==='rvFab'){$('#rvPop').hidden=true;if($('#rvMenu').hidden)rvMenu();else $('#rvMenu').hidden=true;return}
+  if(g.id==='rvAdd'){$('#rvMenu').hidden=true;RVplace=true;document.body.classList.add('rv-placing');$('#rvHint').hidden=false;return}
+  if(g.id==='rvHide'){RVhide=!RVhide;try{localStorage.setItem('pmo-rvhide',RVhide?'1':'0')}catch{}rvPaint();return}
+  if(g.id==='rvList'){$('#rvMenu').hidden=true;return rvListDlg()}
+  if(g.id==='rvSave')return rvSave();
+  if(g.id==='rvCancel'){$('#rvPop').hidden=true;RVdraft=null;return}
+  if(d.rvres){const n=rvAll().find(z=>z.id===d.rvres);if(n)await rvRes(n.id,!n.done);$('#rvPop').hidden=true;return}
+  if(d.rvdel){const id=d.rvdel;if(await rvWriteMine(cur=>({[id]:{...(cur[id]||{}),deleted:true,deleted_at:nowIso()}}))){$('#rvPop').hidden=true;toast('حُذفت الملاحظة')}return}
+  if(d.rvtask){$('#rvPop').hidden=true;return openTask(d.rvtask)}
+  if(d.rvpin){const b=g.getBoundingClientRect();return rvShow(d.rvpin,b.left+14,b.bottom)}
+  if(d.rvgo)return rvGo(d.rvgo);
+});
+/* ---------- import a task plan ---------- */
+const PLAN=[{"no":1,"track":"تأسيس الملف الموحد","title":"اعتماد نطاق ملف المشاريع الموحد والحقول الإلزامية","out":"قاموس بيانات معتمد ونموذج موحد","sugg":"فريق PMO","who":"محمد اليحيى","pr":"عالية","coord":"EPMO","urg":"عاجلة","start":"2026-11-27","due":"2026-11-27","st":"قيد التنفيذ","pct":0,"dep":"","close":"اعتماد الحقول وعدم وجود تعريفات متعارضة","notes":""},{"no":2,"track":"تأسيس الملف الموحد","title":"تجميع أحدث بيانات جميع المشاريع في سجل رئيسي واحد","out":"Master Register محدث","sugg":"فريق PMO","who":"أبرار القرني","pr":"عالية","coord":"مديرو المشاريع","urg":"عاجلة","start":"2026-11-27","due":"2026-11-27","st":"قيد التنفيذ","pct":0,"dep":"1","close":"إدراج جميع المشاريع دون تكرار","notes":""},{"no":3,"track":"جودة البيانات","title":"إعداد قائمة النواقص لكل مشروع","out":"سجل نواقص حسب المشروع والمالك","sugg":"فريق PMO","who":"أبرار القرني","pr":"عالية","coord":"مديرو المشاريع والقطاعات","urg":"عاجلة","start":"2026-11-28","due":"2026-11-28","st":"قيد التنفيذ","pct":0,"dep":"2","close":"تحديد كل نقص ومالكه وتاريخ إقفاله","notes":""},{"no":4,"track":"جودة البيانات","title":"التحقق من نسب الإنجاز الفعلية والمخططة","out":"نسب إنجاز موثقة","sugg":"فريق PMO","who":"محمد عرفات","pr":"عالية","coord":"الفرق الفنية وEPMO","urg":"عاجلة","start":"2026-11-28","due":"2026-11-29","st":"قيد التنفيذ","pct":0,"dep":"2","close":"وجود دليل/مرجع لكل نسبة وعدم وجود تناقض","notes":""},{"no":5,"track":"الخطط التنفيذية","title":"استكمال الخطة التنفيذية لكل مشروع","out":"خطة بأنشطة وملاك وتواريخ","sugg":"فريق PMO","who":"أبرار القرني","pr":"عالية","coord":"القطاعات والفرق الفنية","urg":"عاجلة","start":"2026-11-28","due":"2026-11-30","st":"قيد التنفيذ","pct":0,"dep":"3","close":"كل مشروع له Next Action ومالك وتاريخ","notes":"باقي عمرو السويدا"},{"no":6,"track":"المخرجات والتحصيل","title":"ربط المخرجات بالمطالبات من خلال إتقان","out":"سجل مخرجات وتحصيل متكامل","sugg":"فريق PMO","who":"محمد عرفات","pr":"منخفظة","coord":"المالية ومديرو المشاريع","urg":"عالية","start":"2026-11-29","due":"2026-12-01","st":"لم تبدأ","pct":0,"dep":"2","close":"كل مبلغ مرتبط بمخرج وحالة وتاريخ متوقع","notes":""},{"no":7,"track":"المخاطر والتصعيد","title":"حصر المخاطر والتحديات المتأخرة وطلبات القرار","out":"سجل تصعيد تنفيذي","sugg":"فريق PMO","who":"","pr":"عالية","coord":"القطاعات والقيادة","urg":"عالية","start":"2026-11-29","due":"2026-11-30","st":"مكتملة","pct":0,"dep":"3","close":"كل تحدٍ له مالك وإجراء وتاريخ وقرار مطلوب","notes":""},{"no":8,"track":"توزيع المسؤوليات","title":"تثبيت مالك كل مشروع ومنسقي الوزارة والقابضة","out":"مصفوفة ملكية واتصال","sugg":"فريق PMO","who":"","pr":"متوسطة","coord":"الوزارة والقابضة والقطاعات","urg":"عاجلة","start":"2026-11-28","due":"2026-11-28","st":"مكتملة","pct":0,"dep":"1","close":"لا يوجد مشروع دون مالك أو قناة تصعيد","notes":""},{"no":9,"track":"الحوكمة الداخلية","title":"عقد جلسة مراجعة داخلية مع مديري المشاريع والقطاعات","out":"محضر مواءمة وقرارات","sugg":"فريق PMO","who":"","pr":"متوسطة","coord":"مديرو المشاريع والقطاعات","urg":"عاجلة","start":"2026-12-01","due":"2026-12-01","st":"قيد التنفيذ","pct":0,"dep":"4,5,7,8","close":"إقفال التعارضات واعتماد الإجراءات القادمة","notes":""},{"no":10,"track":"التحديث الدوري","title":"تصميم دورة التحديث الأسبوعي وآلية ضبط الجودة","out":"تقويم أسبوعي ونموذج تحديث","sugg":"فريق PMO","who":"محمد عرفات","pr":"عالية","coord":"مديرو المشاريع","urg":"عالية","start":"2026-11-30","due":"2026-12-01","st":"لم تبدأ","pct":0,"dep":"1","close":"تحديد موعد الإدخال والمراجعة والتصعيد والنشر","notes":""},{"no":11,"track":"مواءمة الوزارة","title":"الحصول على بريد ونقطة اتصال عبدالوهاب ومشاركة الملف","out":"قناة رسمية ونسخة مشتركة","sugg":"فريق PMO","who":"محمد عرفات","pr":"عالية","coord":"عبدالوهاب - PMO الوزارة","urg":"عاجلة","start":"2026-11-27","due":"2026-11-27","st":"قيد التنفيذ","pct":0,"dep":"1,2","close":"تأكيد الاستلام وتحديد جلسة المواءمة","notes":""},{"no":12,"track":"مواءمة الوزارة","title":"مطابقة ملف المشاريع مع بيانات PMO الوزارة مشروعاً بمشروع","out":"سجل فروقات ونسخة موحدة","sugg":"فريق PMO","who":"اليحيى","pr":"متوسطة","coord":"عبدالوهاب - PMO الوزارة","urg":"عاجلة","start":"2026-12-02","due":"2026-12-03","st":"قيد التنفيذ","pct":0,"dep":"9,11","close":"صفر فروقات غير مفسرة في الحقول الأساسية","notes":""},{"no":13,"track":"مواءمة الوزارة","title":"تحديث لوحة المعلومات المشتركة","out":"Dashboard محدث","sugg":"فريق PMO","who":"عرفات وأبرار","pr":"متوسطة","coord":"PMO الوزارة","urg":"عاجلة","start":"2026-12-03","due":"2026-12-04","st":"لم تبدأ","pct":0,"dep":"12","close":"تطابق مؤشرات اللوحة مع السجل الرئيسي","notes":""},{"no":14,"track":"اجتماع مرهف","title":"تحديد موعد اجتماع مرهف وعقد جلسة تحضيرية قبله","out":"حزمة تحضيرية ورسائل موحدة","sugg":"فريق PMO","who":"اليحيى","pr":"متوسطة","coord":"عبدالوهاب وPMO الوزارة","urg":"عاجلة","start":"2026-12-02","due":"2026-12-02","st":"لم تبدأ","pct":0,"dep":"12","close":"اعتماد البيانات والرسائل قبل الاجتماع","notes":""},{"no":15,"track":"مواءمة القابضة","title":"تعيين منسق للقابضة وتحديد متطلبات التقرير","out":"نقطة اتصال ومتطلبات معتمدة","sugg":"فريق PMO","who":"أبرار العنزي","pr":"عالية","coord":"القابضة","urg":"عالية","start":"2026-11-30","due":"2026-11-30","st":"لم تبدأ","pct":0,"dep":"8","close":"تأكيد الجهة والحقول ودورية التحديث","notes":""},{"no":16,"track":"مواءمة القابضة","title":"إنتاج ملخص القابضة من نفس السجل الرئيسي","out":"ملخص تنفيذي للقابضة","sugg":"فريق EPMO","who":"أبرار العنزي","pr":"عالية","coord":"منسق القابضة","urg":"عالية","start":"2026-12-03","due":"2026-12-04","st":"لم تبدأ","pct":0,"dep":"13,15","close":"عدم وجود أرقام يدوية أو مختلفة عن السجل","notes":""},{"no":17,"track":"التقرير التنفيذي","title":"إعداد مقارنة قبل/بعد لإظهار تحسن الحوكمة","out":"شريحة Before/After ومؤشرات تحسن","sugg":"فريق EPMO","who":"","pr":"منخفظة","coord":"أسامة الغفيلي","urg":"عالية","start":"2026-12-04","due":"2026-12-05","st":"لم تبدأ","pct":0,"dep":"9,13,16","close":"إظهار التغير في الاكتمال والدقة وسرعة التحديث","notes":""},{"no":18,"track":"التقرير التنفيذي","title":"إعداد الملخص الأسبوعي: الإنجاز، التعثر، القرارات، القادم","out":"Executive Summary أسبوعي","sugg":"فريق EPMO","who":"اليحيى","pr":"متوسطة","coord":"القيادة والوزارة والقابضة","urg":"عالية","start":"2026-12-05","due":"2026-12-05","st":"لم تبدأ","pct":0,"dep":"13,16,17","close":"ملخص مختصر قابل للقرار ومتسق مع المصدر","notes":""},{"no":19,"track":"الاستدامة","title":"إنشاء سجل تغييرات وصلاحيات اعتماد البيانات","out":"Change Log ومصفوفة اعتماد","sugg":"فريق EPMO","who":"","pr":"متوسطة","coord":"مديرو المشاريع والمنسقون","urg":"متوسطة","start":"2026-12-04","due":"2026-12-05","st":"لم تبدأ","pct":0,"dep":"10,12","close":"إمكانية تتبع كل تعديل واسم المعتمد","notes":""},{"no":20,"track":"الاستدامة","title":"عقد مراجعة أسبوعية للاستثناءات فقط","out":"اجتماع استثناءات وقرارات","sugg":"محمد اليحيى","who":"أبرار العنزي","pr":"متوسطة","coord":"أصحاب المشاريع المتعثرة","urg":"عالية","start":"2026-12-07","due":"2026-12-07","st":"لم تبدأ","pct":0,"dep":"18","close":"مناقشة الأحمر/المتأخر فقط وتوثيق القرار","notes":""}];
+const NZ=s=>String(s??'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const PRM={'عاليه':'high','متوسطه':'medium','منخفضه':'low','منخفظه':'low'};
+const STM={'لم تبدا':'not_started','قيد التنفيذ':'in_progress','معلقه':'on_hold','متوقفه':'on_hold','مكتمله':'done','ملغاه':'on_hold'};
+let IMP=null;
+const splitNames=s=>NZ(s).split(/\s*[،,\/]\s*|\s+و(?=\S)/).map(x=>x.trim()).filter(Boolean);
+function matchName(n){const toks=n.split(' ');const c=roster().filter(id=>{const m=NZ(nm(id));return toks.every(t=>m.split(' ').includes(t))});return c.length===1?c[0]:''}
+function dateStr(v){if(v==null||v==='')return'';if(v instanceof Date){const d=new Date(v.getTime()+432e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}const s=String(v).trim();const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);return m?m[3]+'-'+pad(m[2])+'-'+pad(m[1]):s.slice(0,10)}
+function rowsFromAoa(aoa){
+  const hi=aoa.findIndex(r=>r&&r.some(c=>NZ(c)==='المهمه'));if(hi<0)return[];
+  const H=aoa[hi].map(NZ),g=(r,k)=>{const i=H.indexOf(NZ(k));return i<0?'':(r[i]??'')};
+  return aoa.slice(hi+1).filter(r=>r&&String(g(r,'المهمة')).trim()).map(r=>({no:g(r,'م'),track:g(r,'المسار'),title:g(r,'المهمة'),out:g(r,'المخرج المتوقع'),sugg:g(r,'المسؤول المقترح'),who:g(r,'المسؤول'),pr:g(r,'الأولوية'),coord:g(r,'جهة التنسيق'),urg:g(r,'الأولوية2'),start:dateStr(g(r,'تاريخ البدء')),due:dateStr(g(r,'تاريخ الاستحقاق')),st:g(r,'الحالة'),pct:g(r,'نسبة الإنجاز'),dep:g(r,'الاعتماد السابق'),close:g(r,'معيار الإقفال'),notes:g(r,'ملاحظات')}));
+}
+function openImport(rows){
+  if(!ME.admin)return;
+  const have=new Set([...T.values()].map(t=>NZ(t.title)));
+  const R=rows.map(r=>{const src=String(r.who||'').trim()||(/فريق/.test(String(r.sugg||''))?'':String(r.sugg||''));const dup=have.has(NZ(r.title));return{...r,names:src?splitNames(src):[],dup,on:!dup}});
+  const map={};for(const r of R)for(const n of r.names)if(!(n in map))map[n]=matchName(n);
+  IMP={rows:R,map};paintImport();
+}
+function paintImport(){
+  if(!IMP)return;
+  const names=Object.keys(IMP.map),on=IMP.rows.filter(r=>r.on).length,cnt=id=>[...T.values()].filter(t=>(t.assignees||[]).includes(id)).length;
+  const opts=sel=>'<option value="">— بدون مسؤول —</option>'+roster().map(id=>`<option value="${esc(id)}" ${id===sel?'selected':''}>${esc(nm(id))}${cnt(id)?` (${cnt(id)} مهام)`:''}</option>`).join('');
+  const sc=$('#abox .abody')?.scrollTop||0;
+  const h=`<div class="ab"><h3>استيراد خطة المهام</h3><p>${IMP.rows.length} مهمة في الخطة. اربط كل اسم بعضو الفريق، ثم اختر المهام التي تريد إنشاءها.</p></div><div class="abody">
+   <div class="gh"><span>ربط الأسماء بأعضاء الفريق</span></div><div class="grp">${names.map(n=>`<label class="cell"><span>${esc(n)}</span><select data-impmap="${esc(n)}" style="color:${IMP.map[n]?'var(--acc)':'var(--red)'};font-weight:600">${opts(IMP.map[n])}</select></label>`).join('')||'<div class="cell muted">لا توجد أسماء في الخطة</div>'}</div>
+   <div class="gf">الأحمر = لم يُعثر على مطابق مؤكد. المهام بلا مسؤول تُنشأ ويمكن إسنادها لاحقاً.</div>
+   <div class="gh"><span>المهام (${on} محددة)</span><button class="btn" style="min-height:26px;font-size:13px;padding:0 10px" id="impAll">${on===IMP.rows.length?'إلغاء الكل':'تحديد الكل'}</button></div><div class="grp">${IMP.rows.map((r,i)=>{const who=r.names.map(n=>IMP.map[n]?nm(IMP.map[n]):n+' (غير مربوط)').join('، ')||'بدون مسؤول';return`<div class="cell"><button class="chk ${r.on?'on':''}" data-improw="${i}" aria-label="${r.on?'استبعاد':'تحديد'}">${r.on?ic(I.check):''}</button><span class="lbl">${esc(r.no?r.no+'. ':'')}${esc(r.title)}<span class="fm" style="display:block">${esc([who,r.due?'حتى '+nice(r.due):'',r.st].filter(Boolean).join(' · '))}</span></span>${r.dup?'<span class="rtag">موجودة</span>':''}</div>`}).join('')}</div>
+   <div class="gf">المهام الموسومة «موجودة» لها نفس العنوان في الصفحة فلم تُحدّد.</div>
+   <div class="grp" style="margin:12px 0"><label class="cell addc" style="cursor:pointer"><span class="plus">${ic(I.doc)}</span><span class="lbl" style="color:var(--acc)">استيراد من ملف Excel آخر</span><input id="impFile" type="file" hidden accept=".xlsx,.xls,.csv"></label></div></div>
+   <div class="abtns"><button data-aclose>إلغاء</button><button class="b" id="impGo" ${on?'':'disabled'}>إنشاء ${on} مهمة</button></div>`;
+  alertBox(h,true);const ab=$('#abox .abody');if(ab)ab.scrollTop=sc;
+}
+async function impFile(f){
+  try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
+    for(const n of wb.SheetNames){const rows=rowsFromAoa(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(rows.length)return openImport(rows)}
+    bad('لم أجد عمود «المهمة» في الملف');
+  }catch(e){console.warn(e);bad('تعذّر قراءة الملف')}
+}
+async function runImport(){
+  const sel=IMP.rows.filter(r=>r.on),map=IMP.map;if(!sel.length)return;
+  const b=$('#impGo');if(b){b.disabled=true;b.textContent='جارٍ الإنشاء…'}
+  let ok=0;
+  for(const r of sel){
+    const at=nowIso(),id=rid('t'),ids=[...new Set(r.names.map(n=>map[n]).filter(Boolean))];
+    const stRaw=NZ(r.st),st=STM[stRaw]||'not_started';let p=+r.pct||0;if(p>0&&p<=1)p*=100;p=st==='done'?100:Math.round(Math.min(100,p));
+    const notes=[r.notes,r.urg?'درجة الاستعجال: '+r.urg:'',r.dep?'يعتمد على المهام رقم: '+r.dep:'',stRaw==='ملغاه'?'ملغاة في الخطة الأصلية':''].map(x=>String(x??'').trim()).filter(Boolean).join('\n');
+    const s=x=>String(x??'').trim();
+    const data={title:s(r.title),track:s(r.track),plan_item_no:s(r.no),priority:PRM[NZ(r.pr)]||'medium',assignees:ids,start_date:s(r.start),due_date:s(r.due),description:'',expected_output:s(r.out),coordination_with:s(r.coord),closure_criteria:s(r.close),notes,source:'pmo',source_other:'',project_linked:false,project:null,status:st,progress:p,status_at:at,status_by:ME.id,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids},{at,by:ME.id,k:'legacy',t:'أُنشئت من استيراد خطة المهام'}]};
+    if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).set(data)))ok++;
+    await new Promise(z=>setTimeout(z,150));
+  }
+  closeAlert();toast(`أُنشئت ${ok} مهمة من الخطة`);
+}
 const ROLES={member:['عضو فريق','يرى كل المهام ويحدّث حالة مهامه فقط.','«مساهم»'],manager:['مدير','ينشئ المهام ويسندها ويحدد المواعيد ويعتمد التمديد.','«محرر»']};
 let TM=null;
 function teamDlg(){TM={pick:null,role:'member',title:'',q:''};paintTeam();setTimeout(()=>$('#tmQ')?.focus(),60)}
@@ -675,7 +888,7 @@ function paintTeam(){
    <div class="gf">بعد الإضافة شارك الرابط معه من زر Share بصلاحية ${ROLES[TM.role][2]}.</div>
    <div class="sact" style="margin:12px 0 0"><button class="btn pri lg" id="tmAdd" ${pick?'':'disabled'}>${pick&&member(pick)?'تحديث العضو':'إضافة إلى الفريق'}</button></div>
    <div class="gh"><span>أعضاء الفريق</span><span>${ids.length}</span></div><div class="grp">`;
-  h+=ids.map(id=>{const m=member(id),r=roleOf(id);return`<div class="cell">${av(id)}<span class="lbl" style="flex:1;min-width:0">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([m?.title,id===ME.id&&ME.owner?'مالك الرابط':'',PEOPLE.has(id)||id===ME.id?'':'لم يفتح الرابط بعد'].filter(Boolean).join(' · ')||'—')}</span></span><select data-role="${esc(id)}" aria-label="دور ${esc(nm(id))}" style="flex:none;width:auto;color:var(--acc);font-weight:600;font-size:15px">${Object.entries(ROLES).map(([k,[l]])=>`<option value="${k}" ${r===k?'selected':''}>${l}</option>`).join('')}</select>${id===ME.id?'':`<button class="rm" data-tmrm="${esc(id)}" aria-label="إزالة ${esc(nm(id))} من الفريق">${ic(I.trash,'width:16px;height:16px')}</button>`}</div>`}).join('')||'<div class="cell muted">لم يُضف أحد بعد</div>';
+  h+=ids.map(id=>{const m=member(id),r=roleOf(id);return`<div class="cell">${av(id)}<span class="lbl" style="flex:1;min-width:0">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([m?.title,id===ME.id&&ME.owner?'مالك الرابط':'',PEOPLE.has(id)||id===ME.id?'':'لم يفتح الرابط بعد',(()=>{const n=[...T.values()].filter(t=>(t.assignees||[]).includes(id)).length;return n?n+' مهام مسندة':''})()].filter(Boolean).join(' · ')||'—')}</span>${NAMES[id]?.name?'':`<input class="lblin" data-lbl="${esc(id)}" type="text" value="${esc(m?.label||'')}" placeholder="اكتب اسم العرض أو البريد" aria-label="اسم العرض">`}</span><select data-role="${esc(id)}" aria-label="دور ${esc(nm(id))}" style="flex:none;width:auto;color:var(--acc);font-weight:600;font-size:15px">${Object.entries(ROLES).map(([k,[l]])=>`<option value="${k}" ${r===k?'selected':''}>${l}</option>`).join('')}</select>${id===ME.id?'':`<button class="rm" data-tmrm="${esc(id)}" aria-label="إزالة ${esc(nm(id))} من الفريق">${ic(I.trash,'width:16px;height:16px')}</button>`}</div>`}).join('')||'<div class="cell muted">لم يُضف أحد بعد</div>';
   h+=`</div><div class="gf" style="margin-bottom:12px">«مدير» يحتاج مشاركة بصلاحية «محرر»، و«عضو فريق» بصلاحية «مساهم». الإزالة تُخرجه من القوائم ولا تحذف مهامه أو سجلّه.</div></div>
    <div class="abtns"><button class="b" data-aclose>تم</button></div>`;
   alertBox(h,true);const ab=$('#abox .abody');if(ab)ab.scrollTop=sc;
@@ -707,10 +920,10 @@ async function exportXlsx(){
   try{
     if(!window.XLSX){toast('جارٍ تجهيز الملف…');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}
     const V=visible();
-    const rows=V.map((t,i)=>({'#':i+1,'المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','موضوع البريد':t.email_subject||'','مرسل البريد':t.email_from||'','تاريخ البريد':t.email_date||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
+    const rows=V.map((t,i)=>({'#':i+1,'المهمة':t.title,'المسار':t.track||'','مصدر المهمة':srcLabel(t),'رقم المشروع':t.project?.no??'','اسم المشروع':t.project?.name||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','موضوع البريد':t.email_subject||'','مرسل البريد':t.email_from||'','تاريخ البريد':t.email_date||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
     const logs=V.flatMap(t=>t.log.map(e=>({'المهمة':t.title,'التاريخ':fmtAt(e.at),'بواسطة':nm(e.by),'الحدث':evText(e)})));
     const X=window.XLSX,wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
-    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,45,18,12,10,10,22,12,12,8,10,25,40,24,12,30,30,40,30,16].map(w=>({wch:w}));
+    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,45,18,16,12,35,10,10,22,12,12,8,10,25,40,24,12,30,30,40,30,16].map(w=>({wch:w}));
     const wl=X.utils.json_to_sheet(logs);wl['!cols']=[45,16,18,60].map(w=>({wch:w}));
     X.utils.book_append_sheet(wb,ws,'المهام');X.utils.book_append_sheet(wb,wl,'سجل النشاط');
     await DL.save({filename:`PMO-tasks-${today()}.xlsx`,data:new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'}))});
@@ -731,6 +944,11 @@ document.addEventListener('click',async e=>{
   if(el.id==='newBtn')return newTask();
   if(el.id==='teamBtn')return teamDlg();
   if(el.id==='xls')return exportXlsx();
+  if(el.id==='fClr'){F.who='';F.due='';F.dfrom=F.dto='';return paint()}
+  if(el.id==='impBtn')return openImport(PLAN);
+  if('improw' in d&&IMP){const r=IMP.rows[+d.improw];if(r){r.on=!r.on;paintImport()}return}
+  if(el.id==='impAll'&&IMP){const a=IMP.rows.every(r=>r.on);IMP.rows.forEach(r=>r.on=!a);return paintImport()}
+  if(el.id==='impGo'&&IMP)return runImport();
   if(el.id==='bell'){const p=$('#pop');p.hidden=!p.hidden;if(!p.hidden)paintPop();return}
   if(el.id==='seen'){SEEN=nowIso();lastNotes=0;await queue('me',()=>db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}));$('#pop').hidden=true;return paint()}
   if(d.mine){F.mine=d.mine==='1';saveF();return paint()}
@@ -748,6 +966,9 @@ document.addEventListener('click',async e=>{
   const later=()=>{if(D&&!D.dirty&&!document.activeElement?.matches?.('#extD,#extR,#subT,#uNote')){D.busy=false;paintSheet()}};
   if(d.useg){D.ust=d.useg;D.busy=true;D.upr=$('#uPr')?.value;D.unote=$('#uNote')?.value;return paintSheet()}
   if(d.pseg){D.draft.priority=d.pseg;D.dirty=true;D.closeOk=false;return paintSheet()}
+  if(d.projseg){const y=d.projseg==='1';D.draft.project_linked=y;if(!y)D.draft.project=null;D.dirty=true;D.closeOk=false;paintSheet();if(y)setTimeout(()=>$('#prjQ')?.focus(),30);return}
+  if(d.prjno){const p=PROJ.find(x=>String(x.no)===d.prjno);if(!p)return;D.draft.project={no:p.no,name:p.name};D.prjQ='';D.dirty=true;D.closeOk=false;return paintSheet()}
+  if(d.prjrm){D.draft.project=null;D.prjQ='';D.dirty=true;D.closeOk=false;paintSheet();setTimeout(()=>$('#prjQ')?.focus(),30);return}
   if(el.id==='uSave'){const ok=await setStatus(D.id,D.ust||t.status,$('#uPr').value,$('#uNote').value.trim());if(ok){D.ust=D.upr=D.unote=undefined}D.busy=false;return paintSheet()}
   if(el.id==='fSave')return saveFields(false);
   if(el.id==='forceSave')return saveFields(true);
@@ -776,6 +997,14 @@ document.addEventListener('change',async e=>{
   const el=e.target;
   if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
   if(el.id==='sort'){F.sort=el.value;saveF();return paint()}
+  if(el.id==='fWho'){F.who=el.value;return paint()}
+  if(el.id==='fDue'){F.due=el.value;if(F.due!=='range')F.dfrom=F.dto='';paint();if(F.due==='range')$('#fFrom').focus();return}
+  if(el.id==='fFrom'){F.dfrom=el.value;return paint()}
+  if(el.id==='fTo'){F.dto=el.value;return paint()}
+  if(el.dataset.impmap!=null&&IMP){IMP.map[el.dataset.impmap]=el.value;return paintImport()}
+  if(el.id==='impFile'&&el.files[0]){const f=el.files[0];el.value='';return impFile(f)}
+  if(el.dataset.srcsel&&D){D.draft.source=el.value;if(el.value!=='other')D.draft.source_other='';D.dirty=true;D.closeOk=false;paintSheet();if(el.value==='other')setTimeout(()=>$('#sheet [data-f=source_other]')?.focus(),30);return}
+  if(el.dataset.lbl){const id=el.dataset.lbl,label=el.value.trim();await teamWrite(m=>{m[id]={...(m[id]||{}),role:m[id]?.role||'member',label,removed:false}},label?'تم حفظ اسم العرض: '+label:'أُزيل اسم العرض');return}
   if(el.dataset.role){const id=el.dataset.role,role=el.value;await teamWrite(m=>{m[id]={...(m[id]||{}),role,removed:false}},`${nm(id)}: ${ROLES[role][0]}`);return}
   if(el.dataset.st){const t=eff(el.dataset.st);return setStatus(t.id,el.value,el.value==='done'?100:t.raw,'')}
   if(el.id==='fileIn'&&el.files[0]&&D){const f=el.files[0];toast('جارٍ رفع الملف…');
@@ -788,16 +1017,19 @@ document.addEventListener('input',e=>{
   if(el.id==='q'){F.q=el.value;return paint()}
   if(el.id==='uPr'){$('#uPv').textContent=el.value+'%';D.upr=el.value;D.busy=true;return}
   if(el.id==='uNote'){D.unote=el.value;D.busy=true;return}
-  if(el.id==='asgQ')return searchPeople(el.value.trim());
+  if(el.id==='asgQ'){if(D){D.asgOpen=true;D.asgQ=el.value}clearTimeout(searchPeople.h);const q=el.value.trim();searchPeople.h=setTimeout(()=>searchPeople(q),150);return}
   if(el.id==='tmQ'){TM.q=el.value;clearTimeout(searchTeam.h);const q=el.value.trim();searchTeam.h=setTimeout(()=>searchTeam(q),180);return}
   if(el.id==='tmTitle'){TM.title=el.value;return}
+  if(el.id==='prjQ'&&D){D.prjQ=el.value;D.busy=true;const r=$('#prjR');if(r)r.innerHTML=prjList(el.value);return}
   if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
   if(D&&el.matches('#subT,#extD,#extR'))D.busy=true;
 });
-document.addEventListener('focusin',e=>{if(e.target.id==='asgQ')searchPeople('')});
+document.addEventListener('focusin',e=>{if(e.target.id==='asgQ'){if(D)D.asgOpen=true;searchPeople(e.target.value.trim())}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='subT'){e.preventDefault();return addSub()}
   if(e.key==='Enter'&&e.target.id==='tmTitle'){e.preventDefault();return $('#tmAdd')?.click()}
+  if(e.key==='Enter'&&e.target.matches?.('.lblin')){e.preventDefault();return e.target.blur()}
+  if(e.key==='Escape'&&(RVplace||!$('#rvPop').hidden||!$('#rvMenu').hidden)){rvStop();$('#rvPop').hidden=true;$('#rvMenu').hidden=true;RVdraft=null;return}
   if(e.key==='Escape'){if(!$('#alert').hidden)closeAlert();else if(!$('#pop').hidden)$('#pop').hidden=true;else if(D)closeSheet()}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}
 });
@@ -827,9 +1059,11 @@ greet();paint();
   setAdmin();$('#bell').hidden=!ME.id;
   const timer=setTimeout(()=>{if(!loaded){setSync('err','تعذّر الوصول للبيانات');$('#list').innerHTML=`<div class="list empty">${ic(I.alert)}<b>تعذّر تحميل المهام</b>تحقق من الاتصال، وستظهر المهام تلقائياً عند عودته.</div>`}},10000);
   db.collection('tasks').onSnapshot(s=>{T.clear();for(const d of s.docs)T.set(d.id,d.data());if(!s.metadata.fromCache){clearTimeout(timer);setSync('','متصل · يتحدّث لحظياً')}loaded=true;refresh()},err=>{clearTimeout(timer);setSync('err','انقطع الاتصال');console.warn(err)});
-  db.collection('work').onSnapshot(s=>{W.clear();for(const d of s.docs)W.set(d.id,d.data().tasks||{});refresh()},()=>{});
+  db.collection('work').onSnapshot(s=>{W.clear();RV.clear();for(const d of s.docs){W.set(d.id,d.data().tasks||{});RV.set(d.id,d.data().rv||{})}refresh()},()=>{});
+  db.doc('config/review').onSnapshot(s=>{RES=s.exists?(s.data().res||{}):{};rvPaint()},()=>{});
+  db.doc('config/projects').onSnapshot(s=>{const l=s.exists?s.data().list:null;PROJ=Array.isArray(l)&&l.length?l:PROJ_DEFAULT;const r=$('#prjR');if(r)r.innerHTML=prjList($('#prjQ')?.value||'');refresh()},()=>{});
   db.collection('people').onSnapshot(s=>{PEOPLE=new Set(s.docs.map(d=>d.id));refresh()},()=>{});
-  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};const first=!teamLoaded;teamLoaded=true;const was=ME.admin;setAdmin();if(first&&ME.id&&!ME.admin&&!savedMine)F.mine=true;if(was!==ME.admin&&D)paintSheet();refresh();if(TM&&!$('#alert').hidden&&$('#abox .abody')&&document.activeElement?.id!=='tmQ'&&document.activeElement?.id!=='tmTitle')paintTeam()},()=>{});
+  db.doc('config/team').onSnapshot(s=>{TEAM=s.exists?{members:{},...s.data()}:{members:{}};const first=!teamLoaded;teamLoaded=true;const was=ME.admin;setAdmin();if(first&&ME.id&&!ME.admin&&!savedMine)F.mine=true;if(was!==ME.admin&&D)paintSheet();refresh();if(TM&&!$('#alert').hidden&&$('#abox .abody')&&!document.activeElement?.matches?.('#tmQ,#tmTitle,.lblin'))paintTeam()},()=>{});
   if(ME.id){
     db.doc(`data/users/${ME.id}/state`).get().then(s=>{if(s.exists)SEEN=s.data().seen||'';else{SEEN=nowIso();db.doc(`data/users/${ME.id}/state`).set({seen:SEEN}).catch(()=>{})}refresh()}).catch(()=>{SEEN=nowIso()});
     db.doc('people/'+ME.id).get().then(s=>{if(!s.exists)db.doc('people/'+ME.id).set({joined:nowIso()}).catch(()=>{})}).catch(()=>{});
