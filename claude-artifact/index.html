@@ -340,12 +340,12 @@ const I={check:'<path d="M5 12.5l4.5 4.5L19 7"/>',x:'<path d="M6 6l12 12M18 6L6 
  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  hash:'<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
  bolt:'<path d="M13 3L4 14h7l-1 7 9-11h-7z"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',stack:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',clip:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>'};
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',clip:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>'};
 
 const ST={not_started:['لم تبدأ','var(--grey)'],in_progress:['قيد التنفيذ','var(--blue)'],on_hold:['متوقفة','var(--orange)'],done:['مكتملة','var(--green)']};
 const PR={high:['عالية','#f56300','!!!'],medium:['متوسطة','#d9a300','!!'],low:['منخفضة','var(--grey)','!']};
 const PRANK={high:0,medium:1,low:2},SRANK={in_progress:0,not_started:1,on_hold:2,done:3};
-const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات'};
+const FIELDS={title:'اسم المهمة',track:'المسار',plan_item_no:'رقم البند',priority:'الأولوية',assignees:'المسؤولون',start_date:'تاريخ البداية',due_date:'تاريخ النهاية',description:'التفاصيل',expected_output:'المخرج المتوقع',coordination_with:'جهة التنسيق',closure_criteria:'معيار الإقفال',notes:'ملاحظات',email_subject:'موضوع البريد',email_from:'المرسل',email_date:'تاريخ البريد'};
 
 let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,edit:false,name:''},teamLoaded=false;
 // page role decides: only the owner and Editors set as «مدير» in the team get manager tools; everyone else works as a member
@@ -464,7 +464,7 @@ function base(){
   if(F.scope==='ext')a=a.filter(t=>t.ext.length);
   if(F.track)a=a.filter(t=>(t.track||'بدون مسار')===F.track);
   if(F.who)a=a.filter(t=>(t.assignees||[]).includes(F.who));
-  if(q)a=a.filter(t=>[t.title,t.track,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
+  if(q)a=a.filter(t=>[t.title,t.track,t.description,t.expected_output,t.coordination_with,t.closure_criteria,t.notes,t.email_subject,t.email_from,ST[t.status][0],PR[t.priority]?.[0],names(t.assignees),t.due_date,...t.subs.map(s=>s.title)].join(' ').toLowerCase().includes(q));
   return a;
 }
 const num=v=>{const n=parseFloat(v);return isNaN(n)?1e9:n};
@@ -543,7 +543,7 @@ function paint(){
   }else{
     $('#list').innerHTML=`<div class="list" role="table"><div class="row hd" role="row"><span>#</span><span></span><span>المهمة</span><span>الحالة</span><span>الأولوية</span><span>المسؤول</span><span>الموعد</span><span class="c-coord">جهة التنسيق</span><span>آخر تحديث</span></div>${V.map((t,i)=>`<div class="row ${t.status==='done'?'done':''}" role="row">
       <span class="idx">${i+1}</span>${ringBtn(t)}
-      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
+      <div class="c-t"><button class="tt" data-open="${esc(t.id)}">${prMark(t)}${esc(t.title)}</button><div class="meta">${t.track?`<span>${esc(t.track)}</span>`:''}${t.progress&&t.status!=='done'?`<span>${t.progress}%</span>`:''}${t.subs.length?`<span>${t.subs.filter(s=>s.done).length}/${t.subs.length} فرعية</span>`:''}${t.files.length?`<span>${t.files.length} مرفق</span>`:''}${t.email_subject?`<span title="${esc('بريد: '+t.email_subject)}">${ic(I.mail,'width:13px;height:13px;vertical-align:-2px')} بريد</span>`:''}${t.ext.length?'<span class="warnt">طلب تمديد</span>':''}</div></div>
       <span class="tc c-st">${stSel(t)}</span><span class="tc c-pr">${cap(PR,t.priority)}</span><span class="tc c-who">${avs(t.assignees)}</span><span class="tc c-due">${dueHtml(t)}</span><span class="tc c-coord coord">${esc(t.coordination_with||'—')}</span><span class="tc c-upd upd">${esc(ago(t.upd))}</span>
       <div class="mob">${stSel(t)}${t.priority!=='low'?cap(PR,t.priority):''}${avs(t.assignees)}${t.due_date?dueHtml(t):''}</div></div>`).join('')}</div>`;
   }
@@ -563,7 +563,8 @@ const fv=(t,k)=>k in D.draft?D.draft[k]:(t?.[k]??'');
 function cell(t,k,type){
   const v=fv(t,k);
   if(!ME.admin)return v?`<div class="cell"><span>${FIELDS[k]}</span><span class="v">${esc(k.endsWith('date')?nice(v):v)}</span></div>`:'';
-  return`<label class="cell"><span>${FIELDS[k]}</span><input data-f="${k}" type="${type}" value="${esc(v)}" placeholder="${type==='date'?'':'—'}" ${k==='track'?'list="tracks"':''}></label>`;
+  const ph={email_subject:'كما ورد في البريد',email_from:'الاسم أو البريد الإلكتروني'}[k]||(type==='date'?'':'—');
+  return`<label class="cell"><span>${FIELDS[k]}</span><input data-f="${k}" type="${type}" value="${esc(v)}" placeholder="${ph}" ${k==='track'?'list="tracks"':''} ${k.startsWith('email_')&&type==='text'?'dir="auto"':''}></label>`;
 }
 function area(t,k){
   const v=fv(t,k);
@@ -598,6 +599,8 @@ function paintSheet(){
   h+=cell(t,'start_date','date')+cell(t,'due_date','date');
   if(!adm&&!t.start_date&&!t.due_date)h+=`<div class="cell"><span>المدة</span><span class="v">لم يحددها المدير بعد</span></div>`;
   h+=`</div><div class="gh"><span>التفاصيل</span></div><div class="grp">${cell(t,'track','text')}${cell(t,'coordination_with','text')}${area(t,'description')}${area(t,'expected_output')}${area(t,'closure_criteria')}${area(t,'notes')}</div>`;
+  {const em=cell(t,'email_subject','text')+cell(t,'email_from','text')+cell(t,'email_date','date');
+   if(em)h+=`<div class="gh"><span>${ic(I.mail,'width:14px;height:14px;vertical-align:-2px')} مصدر المهمة: بريد وارد</span></div><div class="grp">${em}</div>${adm?'<div class="gf">اختياري — املأه إذا وصلت المهمة عبر البريد، ليسهل الرجوع للرسالة والبحث بها.</div>':''}`}
   if(adm)h+=`<div class="sact"><button class="btn pri lg" id="fSave">${D.id?'حفظ التغييرات':'إنشاء المهمة'}</button></div>`;
   if(t){
     const canAdd=adm||mine(t),dn=t.subs.filter(s=>s.done).length;
@@ -626,7 +629,7 @@ async function saveFields(force){
   if(get('start_date')&&get('due_date')&&get('due_date')<get('start_date'))return bad('تاريخ النهاية قبل تاريخ البداية');
   const at=nowIso();
   if(!D.id){
-    const id=rid('t'),data={title:'',track:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',...dr,status:'not_started',progress:0,status_at:at,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
+    const id=rid('t'),data={title:'',track:'',priority:'medium',assignees:[],start_date:'',due_date:'',description:'',expected_output:'',coordination_with:'',closure_criteria:'',notes:'',email_subject:'',email_from:'',email_date:'',...dr,status:'not_started',progress:0,status_at:at,status_by:ME.id,subtasks:[],files:[],extRes:{},created_at:at,created_by:ME.id,updated_at:at,updated_by:ME.id,log:[{at,by:ME.id,k:'create',ids:dr.assignees}]};
     if(await queue('tasks/'+id,()=>db.doc('tasks/'+id).set(data))){toast('تمت إضافة المهمة');D={id,base:clone(data),draft:{},dirty:false};paintSheet()}
     return;
   }
@@ -704,10 +707,10 @@ async function exportXlsx(){
   try{
     if(!window.XLSX){toast('جارٍ تجهيز الملف…');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}
     const V=visible();
-    const rows=V.map((t,i)=>({'#':i+1,'المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
+    const rows=V.map((t,i)=>({'#':i+1,'المهمة':t.title,'المسار':t.track||'','الحالة':ST[t.status][0],'الأولوية':PR[t.priority]?.[0]||'','نسبة الإنجاز %':t.progress,'المسؤولون':names(t.assignees),'تاريخ البداية':t.start_date||'','تاريخ النهاية':t.due_date||'','متأخرة':isLate(t)?'نعم':'','المهام الفرعية':t.subs.length?`${t.subs.filter(s=>s.done).length}/${t.subs.length}`:'','جهة التنسيق':t.coordination_with||'','موضوع البريد':t.email_subject||'','مرسل البريد':t.email_from||'','تاريخ البريد':t.email_date||'','المخرج المتوقع':t.expected_output||'','معيار الإقفال':t.closure_criteria||'','التفاصيل':t.description||'','ملاحظات':t.notes||'','آخر تحديث':fmtAt(t.upd)}));
     const logs=V.flatMap(t=>t.log.map(e=>({'المهمة':t.title,'التاريخ':fmtAt(e.at),'بواسطة':nm(e.by),'الحدث':evText(e)})));
     const X=window.XLSX,wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
-    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,45,18,12,10,10,22,12,12,8,10,25,30,30,40,30,16].map(w=>({wch:w}));
+    const ws=X.utils.json_to_sheet(rows);ws['!cols']=[4,45,18,12,10,10,22,12,12,8,10,25,40,24,12,30,30,40,30,16].map(w=>({wch:w}));
     const wl=X.utils.json_to_sheet(logs);wl['!cols']=[45,16,18,60].map(w=>({wch:w}));
     X.utils.book_append_sheet(wb,ws,'المهام');X.utils.book_append_sheet(wb,wl,'سجل النشاط');
     await DL.save({filename:`PMO-tasks-${today()}.xlsx`,data:new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'}))});
