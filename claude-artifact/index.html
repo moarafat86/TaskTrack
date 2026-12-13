@@ -173,6 +173,7 @@ button.rg:not([disabled]):hover{transform:scale(1.12)}
 @keyframes mpop{from{transform:translate(-50%,-48%) scale(.98);opacity:0}}
 .sheet.modal .mscroll{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
 .sheet.modal .sh{position:static;border-bottom:.5px solid var(--sep);padding-bottom:14px}
+.sheet.modal .sh h2{font-size:24px}
 .sheet.modal .sh .mt{display:block;font-size:13px;color:var(--ink2);font-weight:500;margin-bottom:4px}
 .ncols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
 .ncols .gh:first-child{margin-top:14px}
@@ -656,7 +657,7 @@ function paint(){
 
 /* ---------- sheet ---------- */
 function openSheet(){$('#scrim').hidden=false;$('#sheet').hidden=false}
-function openTask(id){mntClose();D={id,base:clone(T.get(id)),draft:{},dirty:false,conflict:null};paintSheet();openSheet();$('#sheet').scrollTop=0}
+function openTask(id){mntClose();D={id,base:clone(T.get(id)),draft:{},dirty:false,conflict:null};paintSheet();openSheet();const ms=$('#sheet .mscroll');if(ms)ms.scrollTop=0}
 function newTask(){if(!ME.edit)return;D={id:null,base:{},draft:{priority:'medium',start_date:today(),assignees:ME.admin?[]:[ME.id]},dirty:false};paintSheet();openSheet();setTimeout(()=>$('#sheet [data-f=title]')?.focus(),50)}
 function closeSheet(){if(D?.dirty&&!D.closeOk){D.closeOk=true;bad('لديك تعديلات غير محفوظة — اضغط مرة أخرى للتجاهل');return}D=null;mntClose();$('#sheet').hidden=true;$('#scrim').hidden=true;$('#sheet').classList.remove('modal')}
 const fv=(t,k)=>k in D.draft?D.draft[k]:(t?.[k]??'');
@@ -700,21 +701,24 @@ function projBlock(t){
 function paintSheet(){
   if(!D)return;
   const t=D.id?eff(D.id):null;
-  if(D.id&&!t){$('#sheet').innerHTML=`<div class="sh"><h2>حُذفت هذه المهمة</h2><button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div>`;return}
+  if(D.id&&!t){$('#sheet').classList.add('modal');$('#sheet').innerHTML=`<div class="sh"><h2>حُذفت هذه المهمة</h2><button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div>`;return}
   const isNew=!t,ed=canEditT(t),adm=ed,cu=t&&canUpd(t),asg=fv(t,'assignees')||[];EDT=ed;
-  $('#sheet').classList.toggle('modal',isNew);$('#sheet').setAttribute('aria-label',isNew?'مهمة جديدة':'تفاصيل المهمة');
-  let h=`<div class="sh">${ed?`<div style="flex:1">${isNew?'<span class="mt">مهمة جديدة</span>':''}<input data-f="title" type="text" value="${esc(fv(t,'title'))}" placeholder="عنوان المهمة" aria-label="عنوان المهمة" style="width:100%"></div>`:`<h2>${prMark(t)}${esc(t.title)}</h2>`}<button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div><div class="${isNew?'mscroll':''}"><div class="sb">`;
+  $('#sheet').classList.add('modal');$('#sheet').setAttribute('aria-label',isNew?'مهمة جديدة':'تفاصيل المهمة');
+  let h=`<div class="sh">${ed?`<div style="flex:1"><span class="mt">${isNew?'مهمة جديدة':'تفاصيل المهمة'}</span><input data-f="title" type="text" value="${esc(fv(t,'title'))}" placeholder="عنوان المهمة" aria-label="عنوان المهمة" style="width:100%"></div>`:`<div style="flex:1"><span class="mt">تفاصيل المهمة</span><h2>${prMark(t)}${esc(t.title)}</h2></div>`}<button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div><div class="mscroll"><div class="sb">`;
+  let stB='';
   if(t){
-    const us=D.ust||t.status;
+    const us=D.ust||t.status;let h='';
     h+=`<div class="gh"><span>حالة العمل</span><span>${esc(nm(t.sBy))} · ${esc(ago(t.sAt))}</span></div><div class="grp">`;
     if(cu){h+=`<div class="cell st"><div class="segf" role="group" aria-label="الحالة">${Object.entries(ST).map(([k,[l,c]])=>`<button data-useg="${k}" style="--c:${c}" aria-pressed="${k===us}">${l}</button>`).join('')}</div></div>
       <div class="cell st"><span style="display:flex;justify-content:space-between">نسبة الإنجاز <b class="pv" id="uPv">${us==='done'?100:(D.upr??t.progress)}%</b></span><input id="uPr" type="range" min="0" max="100" step="5" value="${us==='done'?100:(D.upr??t.progress)}" ${us==='done'?'disabled':''} aria-label="نسبة الإنجاز"></div>
       <label class="cell st"><span>ملاحظة على التحديث <span class="mhint">— اكتب @ لذكر زميل</span></span><textarea id="uNote" data-mention="1" rows="2" placeholder="ماذا تم؟ هل هناك عوائق؟ اكتب @ لإشعار زميل">${esc(D.unote||'')}</textarea></label></div>
       <div class="sact"><button class="btn pri lg" id="uSave">تحديث الحالة</button></div>`}
     else h+=`<div class="cell"><span>${cap(ST,t.status)}</span><span class="v">${t.progress}%</span></div></div><div class="gf">التحديث متاح للمسؤولين عن المهمة فقط.</div>`;
+    stB=h;
   }
   // details
-  if(D.conflict)h+=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
+  let cfB='';
+  if(D.conflict)cfB=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
   const srcB=srcBlock(t)+projBlock(t);
   let aB=`<div class="gh"><span>${FIELDS.assignees}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp">`;
   const perTxt=id=>{const p=t?.per?.[id];return p?`${ST[p.status]?.[0]||''} · ${p.status==='done'?100:(p.progress??0)}% · ${ago(p.at)}`:(t?'لم يحدّث بعد':'')};
@@ -729,29 +733,28 @@ function paintSheet(){
   sB+=`</div>`;
   const dB=`<div class="gh"><span>التفاصيل</span></div><div class="grp">${cell(t,'track','text')}${cell(t,'coordination_with','text')}${area(t,'description')}${area(t,'expected_output')}${area(t,'closure_criteria')}${area(t,'notes')}</div>`;
   if(isNew){
-    h+=`<div class="ncols"><div>${srcB}${aB}</div><div>${sB}${dB}</div></div></div></div><div class="mfoot"><span class="gf">${ME.admin?'':'ستظهر المهمة لك وللزملاء المسندة إليهم.'}</span><button class="btn lg" data-close>إلغاء</button><button class="btn pri lg" id="fSave">إنشاء المهمة</button></div>`;
+    h+=`<div class="ncols"><div>${cfB}${srcB}${aB}</div><div>${sB}${dB}</div></div></div></div><div class="mfoot"><span class="gf">${ME.admin?'':'ستظهر المهمة لك وللزملاء المسندة إليهم.'}</span><button class="btn lg" data-close>إلغاء</button><button class="btn pri lg" id="fSave">إنشاء المهمة</button></div>`;
     const sc0=$('#sheet .mscroll')?.scrollTop||0;$('#sheet').innerHTML=h;const ms=$('#sheet .mscroll');if(ms)ms.scrollTop=sc0;
     if(D.asgOpen&&$('#asgR'))searchPeople((D.asgQ||'').trim());
     return;
   }
-  h+=srcB+aB+sB+dB;
-  if(adm)h+=`<div class="sact"><button class="btn pri lg" id="fSave">حفظ التغييرات</button></div>`;
-  if(t){
+  let wB='';
+  {
     const canAdd=ME.admin||mine(t),dn=t.subs.filter(s=>s.done).length;
-    h+=`<div class="gh"><span>المهام الفرعية</span><span>${t.subs.length?`${dn} من ${t.subs.length}`:''}</span></div><div class="grp">${t.subs.map(s=>{const ed=(s.src==='t'&&(ME.admin||mine(t)))||s.src===ME.id,rmOk=(s.src==='t'&&ME.admin)||s.src===ME.id;return`<div class="cell ${s.done?'done':''}"><button class="chk ${s.done?'on':''}" data-sub="${esc(s.id)}" data-src="${esc(s.src)}" ${ed?'':'disabled'} aria-label="${s.done?'إلغاء الإنجاز':'إنجاز'}">${s.done?ic(I.check):''}</button><span class="lbl">${esc(s.title)}${s.src!=='t'?` <span class="fm">— ${esc(nm(s.src))}</span>`:''}</span>${rmOk?`<button class="rm" data-subrm="${esc(s.id)}" data-src="${esc(s.src)}" aria-label="حذف">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`}).join('')}
+    wB+=`<div class="gh"><span>المهام الفرعية</span><span>${t.subs.length?`${dn} من ${t.subs.length}`:''}</span></div><div class="grp">${t.subs.map(s=>{const ed=(s.src==='t'&&(ME.admin||mine(t)))||s.src===ME.id,rmOk=(s.src==='t'&&ME.admin)||s.src===ME.id;return`<div class="cell ${s.done?'done':''}"><button class="chk ${s.done?'on':''}" data-sub="${esc(s.id)}" data-src="${esc(s.src)}" ${ed?'':'disabled'} aria-label="${s.done?'إلغاء الإنجاز':'إنجاز'}">${s.done?ic(I.check):''}</button><span class="lbl">${esc(s.title)}${s.src!=='t'?` <span class="fm">— ${esc(nm(s.src))}</span>`:''}</span>${rmOk?`<button class="rm" data-subrm="${esc(s.id)}" data-src="${esc(s.src)}" aria-label="حذف">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`}).join('')}
       ${canAdd?`<label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="subT" type="text" placeholder="مهمة فرعية جديدة" enterkeyhint="done"></label>`:t.subs.length?'':'<div class="cell muted">لا توجد مهام فرعية</div>'}</div>`;
-    h+=`<div class="gh"><span>المرفقات</span></div><div class="grp">${t.files.map(f=>`<div class="cell"><a class="file" href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener"><span class="fic">${ic(I.doc)}</span><span><span class="lbl" style="display:block">${esc(f.name)}</span><span class="fm">${esc(nm(f.by))} · ${esc(ago(f.at))}</span></span></a>${(f.src==='t'&&ME.admin)||f.src===ME.id?`<button class="rm" data-filerm="${esc(f.id)}" data-src="${esc(f.src)}" aria-label="إزالة">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')}
+    wB+=`<div class="gh"><span>المرفقات</span></div><div class="grp">${t.files.map(f=>`<div class="cell"><a class="file" href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener"><span class="fic">${ic(I.doc)}</span><span><span class="lbl" style="display:block">${esc(f.name)}</span><span class="fm">${esc(nm(f.by))} · ${esc(ago(f.at))}</span></span></a>${(f.src==='t'&&ME.admin)||f.src===ME.id?`<button class="rm" data-filerm="${esc(f.id)}" data-src="${esc(f.src)}" aria-label="إزالة">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')}
       ${canAdd&&AS?`<label class="cell addc" style="cursor:pointer"><span class="plus">${ic(I.clip)}</span><span class="lbl" style="color:var(--acc)">إرفاق ملف</span><input id="fileIn" type="file" hidden accept="image/*,application/pdf,text/plain,text/csv,text/markdown,application/json"></label>`:t.files.length?'':'<div class="cell muted">لا توجد مرفقات</div>'}</div>${canAdd&&AS?'<div class="gf">صور، PDF، نصوص أو CSV حتى 20MB</div>':''}`;
-    if(t.ext.length&&ME.admin)h+=`<div class="gh"><span>طلبات تمديد الموعد</span></div>${t.ext.map(e=>`<div class="callout" style="margin-bottom:8px"><b>${esc(nm(e.uid))}</b> يطلب تمديد الموعد من ${esc(nice(t.due_date)||'—')} إلى <b>${esc(nice(e.due))}</b>${e.reason?`<div class="fm" style="font-size:14px;margin-top:4px;color:var(--ink2)">${esc(e.reason)}</div>`:''}<div class="sact"><button class="btn pri" data-extok="${esc(e.uid)}">موافقة</button><button class="btn" data-extno="${esc(e.uid)}">رفض</button></div></div>`).join('')}`;
+    if(t.ext.length&&ME.admin)wB+=`<div class="gh"><span>طلبات تمديد الموعد</span></div>${t.ext.map(e=>`<div class="callout" style="margin-bottom:8px"><b>${esc(nm(e.uid))}</b> يطلب تمديد الموعد من ${esc(nice(t.due_date)||'—')} إلى <b>${esc(nice(e.due))}</b>${e.reason?`<div class="fm" style="font-size:14px;margin-top:4px;color:var(--ink2)">${esc(e.reason)}</div>`:''}<div class="sact"><button class="btn pri" data-extok="${esc(e.uid)}">موافقة</button><button class="btn" data-extno="${esc(e.uid)}">رفض</button></div></div>`).join('')}`;
     else if(mine(t)&&!ME.admin&&t.status!=='done'){
       const myE=t.ext.find(e=>e.uid===ME.id),res=t.extRes?.[ME.id];
-      h+=`<div class="gh"><span>تمديد الموعد</span></div>${myE?`<div class="callout">طلبك تمديد الموعد إلى <b>${esc(nice(myE.due))}</b> بانتظار رد المدير.</div>`:`<div class="grp"><label class="cell"><span>الموعد المقترح</span><input id="extD" type="date" min="${esc(t.due_date||'')}"></label><label class="cell"><span>السبب</span><input id="extR" type="text" placeholder="اختياري"></label></div>${res?`<div class="gf">آخر طلب: ${res.ok?'تمت الموافقة':'رُفض'} · ${esc(ago(res.at))}</div>`:''}<div class="sact"><button class="btn lg" id="extSend">إرسال الطلب للمدير</button></div>`}`;
+      wB+=`<div class="gh"><span>تمديد الموعد</span></div>${myE?`<div class="callout">طلبك تمديد الموعد إلى <b>${esc(nice(myE.due))}</b> بانتظار رد المدير.</div>`:`<div class="grp"><label class="cell"><span>الموعد المقترح</span><input id="extD" type="date" min="${esc(t.due_date||'')}"></label><label class="cell"><span>السبب</span><input id="extR" type="text" placeholder="اختياري"></label></div>${res?`<div class="gf">آخر طلب: ${res.ok?'تمت الموافقة':'رُفض'} · ${esc(ago(res.at))}</div>`:''}<div class="sact"><button class="btn lg" id="extSend">إرسال الطلب للمدير</button></div>`}`;
     }
-    h+=`<div class="gh"><span>سجل النشاط</span></div><div class="grp">${t.log.map(e=>`<div class="lg">${av(e.by)}<div class="lt"><b>${esc(nm(e.by))}</b> ${hlM(esc(evText(e)))}<time>${esc(fmtAt(e.at))}</time></div></div>`).join('')||'<div class="cell muted">لا يوجد نشاط</div>'}</div>`;
-    if(ed)h+=`<div class="sact" style="margin-top:22px"><button class="btn red lg" id="del">${ic(I.trash)}حذف المهمة</button></div>`;
+    wB+=`<div class="gh"><span>سجل النشاط</span></div><div class="grp">${t.log.map(e=>`<div class="lg">${av(e.by)}<div class="lt"><b>${esc(nm(e.by))}</b> ${hlM(esc(evText(e)))}<time>${esc(fmtAt(e.at))}</time></div></div>`).join('')||'<div class="cell muted">لا يوجد نشاط</div>'}</div>`;
   }
-  h+=`</div></div>`;
-  const sc=$('#sheet').scrollTop;$('#sheet').innerHTML=h;$('#sheet').scrollTop=sc;
+  h+=`<div class="ncols"><div>${stB}${wB}</div><div>${cfB}${srcB}${aB}${sB}${dB}</div></div></div></div>
+   <div class="mfoot">${ed?`<button class="btn red lg" id="del">${ic(I.trash)}حذف</button>`:''}<span class="gf">${ed?'':'تفاصيل المهمة يعدّلها المدير أو من أنشأها.'}</span><button class="btn lg" data-close>إغلاق</button>${ed?'<button class="btn pri lg" id="fSave">حفظ التغييرات</button>':''}</div>`;
+  const sc=$('#sheet .mscroll')?.scrollTop||0;$('#sheet').innerHTML=h;const ms=$('#sheet .mscroll');if(ms)ms.scrollTop=sc;
   if(D.asgOpen&&$('#asgR'))searchPeople((D.asgQ||'').trim());
 }
 
