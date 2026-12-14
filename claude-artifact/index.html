@@ -186,6 +186,9 @@ button.rg:not([disabled]):hover{transform:scale(1.12)}
 .mnt .fm{display:block}
 .mn{color:var(--acc);font-weight:600}
 .mhint{font-size:12px;color:var(--ink3)}
+.req{color:var(--red);font-weight:700;margin-inline-start:3px}
+.cell.miss,.grp.miss{box-shadow:inset 0 0 0 1.5px var(--red);border-radius:10px;background:color-mix(in srgb,var(--red) 6%,var(--card))}
+.sh input.miss{box-shadow:0 2px 0 var(--red)}
 .sh{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg2) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:16px 20px 12px;display:flex;align-items:flex-start;gap:12px}
 .sh h2{margin:0;font-size:22px;font-weight:700;line-height:1.25;flex:1;letter-spacing:-.015em}
 .sh input{flex:1;font-size:22px;font-weight:700;border:0;background:none;padding:0;letter-spacing:-.015em}
@@ -405,7 +408,7 @@ let db=null,U=null,AS=null,DL=null,ME={id:null,admin:false,owner:false,edit:fals
 function setAdmin(){const m=TEAM.members?.[ME.id];ME.admin=ME.edit&&(ME.owner||(teamLoaded&&m?.role==='manager'&&!m.removed));$('#teamBtn').hidden=$('#impBtn').hidden=!ME.admin;$('#newBtn').hidden=!ME.edit}
 const T=new Map(),W=new Map();
 const PROJ_DEFAULT=[["PRJ-102","التحول السحابي للبنية التحتية"],["C0000141","إدارة مشروع وجودة نظام تخطيط الموارد المؤسسية"],["C0000078","إسناد طبقة التكامل (Integration Layer platform)و نظام الدخول الموحد (SSO)"],["P0000002","إعداد وتنفيذ مقياس موهبة للسمات الشخصية للموهوبين"],["C0000135","التوقيع الرقمي"],["C0000153","الخدمات مدارة لتقنية المعلومات للمدارس المركزية والمدارس الملحقة"],["C0000133","تقديم خدمات مدارة لتقنية المعلومات للمدارس المركزية والمدارس الملحقة – المرحلة الأولى"],["C0000136","تقديم خدمات مدارة لنظام الحضور والانصراف الإلكتروني حضوري بوزارة التعليم"],["C0000118","تقييم الحلول الرقمية لشركة رافد"],["C0000128","تنفيذ نظام إدارة المشاريع الموحد لشركة THC"],["C0000130","تنفيذ نظام الموارد المؤسسية (SAP) PWC"],["C0000127","توريد وتركيب وتنفيذ نظام IBM Maximo EAMS لإدارة الأصول المؤسسية"],["C0000104","خدمات إدارة وتشغيل وتحسين مكتب البنية المؤسسية وإدارة الجودة ومراقبة الاداء في وزارة التعليم"],["C0000152","خدمات وعمليات مركز إدارة الامن السيبراني"],["C0000134","رافد منصة النقل التعليمي"],["C0000129","رخص كونفين"],["P0000009","رخصة أوتوكاد"],["C0000140","صوت العميل"],["C0000066","عقد مبادرة تحديث معايير تقييم أداء المعلمين"],["C0000076","عقد مبادرة رحلة التعليم الشامل في التعليم العام للطلاب ذوي الإعاقة"],["C0000074","عقد مبادرة مختبرات العلوم والتقنية والهندسة والرياضيات والفنون في مدارس محددة"],["C0000085","عملية تطوير نظام الحضور و الانصراف الالكتروني بوزارة التعليم"],["C0000069","مبادرة التوسع في اختبارات تحديد الطلاب الموهوبين"],["P0000008","مشروع النظام الذكي للحضور والانصراف"],["C0000125","مشروع توريد أجهزة الحاسب الالي"],["C0000038","مشروع نظام إدارة الوثائق والمراسلات الإلكترونية بوزارة التعليم"],["C0000143","نظام المراجعة الداخلية"],["C0000072","إحلال وتجديد نظام التصدي للهجمات الأمنية (DDOS) في وزارة التعليم"],["C0000055","إسناد مشروع خدمات وتطوير وتحسين نظام الميزانية"],["C0000100","الاستراتيجية الرقمية للتعليم العام"],["C0000098","البوابة الموحدة لخدمات وزارة التعليم"],["C0000116","البوابة الوطنية للقبول الموحد"],["C0000137","المدرسة السعودية الافتراضية"],["C0000131","المنصة الوطنية للقبول الموحد 02"],["C0000151","المنظومة التقنية لمناهج الثقافة والفنون"],["C0000091","انشاء مركز عمليات الأنظمة والشبكات في قطاع التعليم"],["C0000046","بناء نظام الكتروني لمبادرة الرياضة الذهن"],["C0000144","بناء وإدارة منصة إلكترونية للمحاكاة التعليمية والتداول الافتراضي للسوق المالية"],["C0000064","تأسيس وتطوير وحوكمة العمليات لإدارة التعليم الإلكتروني والتعليم عن بعد"],["C0000126","تشغيل منصات الابتعاث الثقافي"],["C0000092","تصميم الخدمات الإلكترونية لبرنامج التأشيرة التعليمية وتطويرها وتشغيلها (2023)"],["C0000149","تطوير المقررات الإلكترونية وفق المعايير المعتمدة للمرحلة المتوسطة والمرحلة الابتدائية العليا"],["C0000093","تطوير ودعم منظومة سفير و الخدمات الجامعية بوزارة التعليم"],["C0000103","تقديم الخدمات المدارة للدعم والصيانة والتحسين والتشغيل لنظام المعلومات التعليمية"],["C0000090","تقديم دراسة لمشروع تطوير الخدمات السحابية التعليمية"],["C0000023","تنفيذ برنامج دعم زمالة مرحلة مابعد الدكتوراه (المرحلة الأولى)"],["P0000003","تنفيذ مبادرة برنامج التغذية المدرسية الصحية"],["C0000011","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات الإستثمار وريادة الأعمال لعام 2017"],["C0000012","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات إنشاء والتحول لشركات الإكتتاب العام لعام 2017"],["C0000013","تنفيذ مبادرة نظام تدريب إلكتروني في مهارات إنشاء والتحول لشركات الإكتتاب العام لعام 2017 (رأس مالي)"],["C0000115","تنفيذ مشروع الخطة الاستراتيجية للقوى العاملة في وزارة التعليم واداراة التعليم والمدراس"],["P0000004","خدمات استشارية لتقيم وتطوير منصة لإدارة برنامج الابتعاث لوزارة التعليم العالي بدولة الكويت"],["C0000073","دعم وتطوير منظومتي سفير وجامعة"],["C0000028","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2019)"],["C0000062","عقد تنفيذ مشروع تطوير محتوى إلكتروني تسويقي للعودة للدراسة"],["C0000031","عقد تنفيذ مشروع تقديم خدمات التطوير والدعم الفني والصيانة والتشغيل لانظمة سفير (2019)"],["C0000030","عقد تنفيذ مشروع تقديم خدمات وتشغيل وتطوير التطبيقات والبوابات في وزارة التعليم (2019)"],["C0000063","عقد تنفيذ مشروع نشر محتويات إلكترونية تسويقية للعودة للمدارس"],["C0000081","عملية الصيانة والدعم الفني لأنظمة إدارة الموارد الإدارية والمالية بوزارة التعليم"],["C0000004","مبادرة انشاء وتطوير نظام الخدمات الرقمية ونظم المعلومات الجغرافية لعام 2017"],["C0000036","مبادرة تطوير برامج حضانات ورياض الأطفال والتوسع في خدماتها لتشمل جميع مناطق المملكة -المراس الافتراضية(الروضة الرقمية"],["C0000006","مبادرة مركز تطوير تقنيات نظم المعلومات الصحية (2017-C)"],["C0000008","مبادرة مركز تطوير تقنيات نظم المعلومات الصحية (2017-O)"],["C0000026","مبادرة مشروع الشراكة بين الجامعات والقطاع الخاص"],["C0000121","مبادرة منصة تراخيص الجامعات الخاصة"],["C0000020","مشاريع مبادرة انشاء وتطوير نظام الخدمات الرقمية ونظم المعلومات الجغرافية (2018-O)"],["C0000007","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة -2017-C)"],["C0000018","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة 2018-C)"],["C0000019","مشاريع مبادرة منظومة الخدمات الإلكترونية الجامعية (جامعة 2018-O)"],["C0000015","مشروع التطوير والاشراف على تقنية المعلومات بوزارة التعليم"],["C0000025","مشروع برنامج البحوث في العلوم الاجتماعية للمرحلة الاولى"],["C0000039","مشروع بناء تصنيف سعودي موحد للمستويات والتخصصات التعليمية بين معهد البحوث والخدمات الاستشارية بجامعة الأمير سطام بن عبدالعزيز وشركة تطوير لتقنيات التعليم"],["C0000021","مشروع تطوير إحصاءات التعليم وبناء قواعد بيانات الخريجين وبيانات البحث العلمي (2018)"],["C0000037","مشروع تعليم المهارات الرقمية لطلاب التعليم العام"],["C0000034","مشروع تنفيذ برنامج دعم زمالة مرحلة ما بعد الدكتوراه (المرحلة الثانية)"],["C0000109","مشروع خدمات مدارة لتحسين وتشغيل المنصة التعليمية"],["C0000051","مشروع نظام التخطيط الاستراتيجي للقوى العاملة"],["C0000148","منصة برنامج الماجستير المهني"],["C0000108","إدارة القسائم التعليمية لطلاب التربية الخاصة"],["C0000124","إدارة شراء الخدمات التعليمية للطلبة ذوي الإعاقة"],["P0000001","إدارة مشروع القسائم التعليمية لطلبة المدارس المسائية لمعالجة الآثار المترتبة على إزالة الأحياء العشوائية في مدينة جدة"],["C0000080","إسناد عملية إحلال وتجديد تراخيص الأنظمة التشغيلية للبنية التحتية في وزارة التعليم"],["C0000146","الخدمات المدارة لدعم وصيانة بوابة التعليم والتطبيقات والأنظمة الرقمية"],["C0000145","الخدمات المدارة للبنية التحتية وخدمات المستفيدين"],["C0000071","الخدمات المدارة للفصول التفاعلية للمدارس التابعة لوزارة التعليم"],["C0000094","تأمين رسائل نصية SMS مع تقديم الدعم الفني للنظام الداخلي في وزارة التعليم"],["C0000070","تجديد الدعم الفني لمنتجات سيسكو"],["C0000111","تجديد الرخص لمنتجات النسخ الاحتياطي في وزارة التعليم والجامعات الحكومية"],["C0000056","تجديد ترخيص نظام PEGA لوزارة التعليم"],["C0000119","تجديد رخص الخوادم والأنظمة بوزارة التعليم"],["C0000106","تجديد رخص منتجات مايكروسوفت لحلول التعليم بالوزارة وإدارات التعليم والمدارس"],["C0000097","تجديد و تطوير البنية التحتية بوزارة التعليم"],["C0000110","تجديد وإحلال رخص أوراكل في وزارة التعليم والجامعات الحكومية"],["C0000047","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للوزارة وإدارات التعليم والمدارس"],["C0000052","تشغيل مركز خدمات الإبتعاث"],["C0000147","تطوير وتشغيل المنظومة الرقمية لشاغلي الوظائف التعليمية"],["C0000112","تقديم الخدمات المدارة لأنظمة إدارة الموارد الإدارية والمالية والاستحقاق المحاسبي بوزارة التعليم"],["C0000120","تقديم الخدمات المدارة لأنظمة المعلومات والمنصة التعليمية"],["C0000113","تقديم الخدمات المدارة للأجهزة التقنية وملحقاتها في إدارات التعليم والمباني والمدارس التابعة لها"],["C0000099","تقديم الخدمات المدارة للتحسين والتشغيل والدعم الفني لأنظمة الميزانية بوزارة التعليم"],["C0000087","تقديم الخدمات لتطوير وتحديث وصيانة التطبيقات والأنظمة والقنوات الرقمية المساندة لوزارة التعليم"],["C0000042","تقديم خدمات البنية التحتية لوزارة التعليم"],["C0000139","تقديم خدمات أمنية سيبرانية"],["C0000114","تقديم خدمات مدارة لمركز الدعم الموحد"],["C0000132","حماية دوائر الأنترنت لمدارس وإدارات التعليم"],["C0000117","حماية دوائر الانترنت لمدارس وإدارات ومكاتب التعليم"],["C0000089","خدمات تشغيل البنية التحتية في وزارة التعليم"],["C0000088","خدمات تقديم الدعم التقني والفني لوزارة التعليم"],["C0000068","مشروع خدمات الدعم الفني لتقنية المعلومات لوزارة التعليم"],["C0000095","مشروع دعم وتشغيل عمليات الإدارة العامة للتعليم الإلكتروني والتعليم عن بعد"],["P0000005","منصة الابتعاث المرحلة الثانية لوزارة الثقافة"],["C0000054","اسناد مشروع خدمات إدارة الموارد الادارية والمالية2021"],["C0000049","الاحتياج الخاص بالمتطلبات التقنية لمقر مركز الاشراف الدراسي الموحد للمبتعثين"],["C0000048","تجديد الدعم الفني والرخص لتراخيص أوراكل بوزارة التعليم"],["C0000065","تجديد الرخص والدعم الفني المتقدم لمنتجات البيئة الافتراضية في الجامعات الحكومية"],["C0000045","تجديد الرخص والدعم الفني للتراخيص أوراكل للجامعات الحكومية"],["C0000060","تجديد الرخص والدعم الفني لمنتجات النسخ الاحتياطي"],["C0000096","تجديد تراخيص (PEGA) لوزارة التعليم"],["C0000107","تجديد تراخيص أجهزة وأنظمة مكافحة الفيروسات والهجمات الأمنية المتقدمة في وزارة التعليم والجامعات الحكومية"],["C0000086","تجديد تراخيص نظام Aris بوزارة التعليم"],["C0000044","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للجامعات الحكومية"],["C0000014","تجديد وترقية تراخيص برامج مكافحة الفيروسات والهجمات الأمنية المتقدمة للجامعات الحكومية (2017)"],["C0000083","تشغيل و تطوير المكتبة الرقمية السعودية بوزارة التعليم"],["C0000102","تقديم الخدمات المدارة لدعم وصيانة الأجهزة التقنية و ملحقاتها في إدارات التعليم والمباني التابعة لها"],["C0000084","تقديم الخدمات المدارة لدعم وصيانة الأجهزة التقنية وملحقاتها في إدارات التعليم والمباني التابعة لها (2022)"],["C0000059","تقديم خدمات استشارية تقنية لمنظومة البحث والابتكار وريادة الأعمال"],["C0000043","تقديم خدمات الدعم الفني لوزارة التعليم (2020)"],["C0000057","تقديم خدمات الدعم والصيانة للأجهزة التقنية وملحقاتها في إدارات التعليم والمباني التابعة لها 2021"],["C0000058","توريد ترخيص Cisco Webex لوزارة التعليم"],["C0000075","توريد وتركيب شبكة المسح الأمني بمبانى وزارة التعليم"],["C0000067","توريد وتركيب وتجهيز معهد التطوير والتدريب بمقر جامعة الامام محمد بن سعود الاسلامية - المرحلة الثالثة"],["C0000082","خدمات الدعم والصيانة لنظام المعلومات التعليمية"],["C0000053","خدمات الطباعة المدارة لتقنية المعلومات"],["C0000001","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2017)"],["C0000017","عقد تشغيل مكتب تحقيق الرؤية بوزارة التعليم (2018)"],["C0000041","عقد تنفيذ مشروع احتياجات تسجيل دروس المراجعة للمدرسة الإفتراضية"],["C0000029","عقد تنفيذ مشروع تقديم خدمات الدعم الفني بوزراة التعليم (2019)"],["C0000032","لتنفيذ مشروع تقديم خدمات الدعم والصيانة للمعامل والفصول الذكيةوالأجهزة التقنية في المدارس وإدارات التعليم(المرحلة الثاني)"],["C0000003","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2017-285000000)"],["C0000002","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2017-81600000)"],["C0000024","مبادرة التحول نحو التعليم الرقمي لدعم تقدم الطالب والمعلم (2018- 1121859795)"],["C0000040","مبادرة التطوير الفني والدعم التقني لمكتب البحث والتطوير"],["C0000077","مبادرة الملف الرقمي الموحد للطالب"],["C0000027","مبادرة تشغيل مكتب البحث و التطوير (المرحلة الثانية)"],["C0000005","مبادرة توفير ورش فنية بالمدارس لتدريب الطلاب على المهن وتعزيز الإتجاهات الإيجابية نحو المهن (2017)"],["C0000035","مبادرة توفير ورش فنية بالمدارس لتدريب الطلاب على المهن وتعزيز الإتجاهات الإيجابية نحو المهن (2019)"],["C0000050","مشروع التكميلي لاعمال الشبكة السلكيه و الاسلكية و نظام الهاتف و المعلومات لمبنى التحول الرقمي الجديد"],["C0000022","مشروع الدعم والصيانة لمعامل الحاسب الآلي والفصول الذكية (المرحلة الاولى)"],["C0000016","مشروع تشغيل مكتب البحث والابتكار بوزارة التعليم (2018)"],["C0000079","مشروع تشغيل وتطوير مركز خدمات الابتعاث"],["C0000009","مشروع توحيد دعم رخص اوراكل في الجامعات (2017)"],["C0000010","مشروع توحيد رخص ودعم الشبكات والبيئة الافتراضية والنسخ الاحتياطي ومكافحة الفيروسات في الجامعات (2017)"],["C0000061","مشروع خدمات البنية التحتية لوزارة التعليم"],["C0000033","مشروع خدمة اختبار الاختراق وفحص الثغرات الأمنية بوزارة التعليم (2019)"],["C0000138","تنفيذ وبناء مصطلحات الأعمال والمرحلة الأولى من دليل بيانات الوزارة"],["P0000007","مشروع استضافة وتوفير رخص قناة عين"],["P0000006","منصة الابتعاث الثقافي"]].map(([no,name])=>({no,name}));
-const SRC={sector:'رئيس القطاع',holding:'القابضة',ceo:'الرئيس التنفيذي',pmo:'مكتب ال PMO',other:'مصدر آخر'};
+const SRC={email:'بريد إلكتروني',sector:'رئيس القطاع',holding:'القابضة',ceo:'الرئيس التنفيذي',pmo:'مكتب ال PMO',other:'مصدر آخر'};
 const srcLabel=t=>t?.source==='other'?(t.source_other||'مصدر آخر'):(SRC[t?.source]||'');
 let PROJ=PROJ_DEFAULT,TEAM={members:{}},PEOPLE=new Set(),SEEN=null,NAMES={},loaded=false,D=null,lastNotes=-1;
 const F={q:'',due:'',dfrom:'',dto:'',scope:'all',status:'',track:'',who:'',sort:'priority',view:'table',mine:false};
@@ -658,20 +661,25 @@ function paint(){
 /* ---------- sheet ---------- */
 function openSheet(){$('#scrim').hidden=false;$('#sheet').hidden=false}
 function openTask(id){mntClose();D={id,base:clone(T.get(id)),draft:{},dirty:false,conflict:null};paintSheet();openSheet();const ms=$('#sheet .mscroll');if(ms)ms.scrollTop=0}
-function newTask(){if(!ME.edit)return;D={id:null,base:{},draft:{priority:'medium',start_date:today(),assignees:ME.admin?[]:[ME.id]},dirty:false};paintSheet();openSheet();setTimeout(()=>$('#sheet [data-f=title]')?.focus(),50)}
+function newTask(){if(!ME.edit)return;D={id:null,base:{},draft:{priority:'',start_date:today(),assignees:ME.admin?[]:[ME.id]},dirty:false};paintSheet();openSheet();setTimeout(()=>$('#sheet [data-f=title]')?.focus(),50)}
 function closeSheet(){if(D?.dirty&&!D.closeOk){D.closeOk=true;bad('لديك تعديلات غير محفوظة — اضغط مرة أخرى للتجاهل');return}D=null;mntClose();$('#sheet').hidden=true;$('#scrim').hidden=true;$('#sheet').classList.remove('modal')}
 const fv=(t,k)=>k in D.draft?D.draft[k]:(t?.[k]??'');
 let EDT=false;
+const REQ=['title','source','assignees','priority','start_date','due_date','track','description','expected_output','closure_criteria'];
+const EMAIL_REQ=['email_subject','email_from','email_date'];
+const isReq=k=>EDT&&(REQ.includes(k)||EMAIL_REQ.includes(k));
+const star=k=>isReq(k)?'<b class="req" aria-hidden="true">*</b>':'';
+const missC=k=>D?.miss?.has(k)?' miss':'';
 function cell(t,k,type){
   const v=fv(t,k);
   if(!EDT)return v?`<div class="cell"><span>${FIELDS[k]}</span><span class="v">${esc(k.endsWith('date')?nice(v):v)}</span></div>`:'';
   const ph={email_subject:'كما ورد في البريد',email_from:'الاسم أو البريد الإلكتروني'}[k]||(type==='date'?'':'—');
-  return`<label class="cell"><span>${FIELDS[k]}</span><input data-f="${k}" type="${type}" value="${esc(v)}" placeholder="${ph}" ${k==='track'?'list="tracks"':''} ${k.startsWith('email_')&&type==='text'?'dir="auto"':''}></label>`;
+  return`<label class="cell${missC(k)}"><span>${FIELDS[k]}${star(k)}</span><input data-f="${k}" ${isReq(k)?'aria-required="true"':''} type="${type}" value="${esc(v)}" placeholder="${ph}" ${k==='track'?'list="tracks"':''} ${k.startsWith('email_')&&type==='text'?'dir="auto"':''}></label>`;
 }
 function area(t,k){
   const v=fv(t,k),mt=k==='notes';
   if(!EDT)return v?`<div class="cell st"><span>${FIELDS[k]}</span><div class="ro">${mt?hlM(esc(v)):esc(v)}</div></div>`:'';
-  return`<label class="cell st"><span>${FIELDS[k]}${mt?' <span class="mhint">— اكتب @ لذكر زميل</span>':''}</span><textarea data-f="${k}" ${mt?'data-mention="1"':''} rows="2" placeholder="${mt?'ملاحظات… اكتب @ واسم الزميل لإشعاره':'—'}">${esc(v)}</textarea></label>`;
+  return`<label class="cell st${missC(k)}"><span>${FIELDS[k]}${star(k)}${mt?' <span class="mhint">— اكتب @ لذكر زميل</span>':''}</span><textarea data-f="${k}" ${isReq(k)?'aria-required="true"':''} ${mt?'data-mention="1"':''} rows="2" placeholder="${mt?'ملاحظات… اكتب @ واسم الزميل لإشعاره':'—'}">${esc(v)}</textarea></label>`;
 }
 const prjTag=t=>t.project?.name?`<span style="color:var(--acc)">${esc(t.project.no)} · ${esc(t.project.name)}</span>`:'';
 function prjList(q){
@@ -681,17 +689,17 @@ function prjList(q){
   return L.map(p=>`<button data-prjno="${esc(p.no)}"><span class="rtag">${esc(p.no)}</span><span class="lbl">${esc(p.name)}</span></button>`).join('')||'<div class="fm" style="padding:12px">لا يوجد مشروع بهذا الاسم أو الرقم.</div>';
 }
 function srcBlock(t){
-  const em=()=>cell(t,'email_subject','text')+cell(t,'email_from','text')+cell(t,'email_date','date');
+  const em=()=>(fv(t,'source')==='email'||(!EDT&&t?.email_subject))?cell(t,'email_subject','text')+cell(t,'email_from','text')+cell(t,'email_date','date'):'';
   if(!EDT){const l=srcLabel(t),e=em();return l||e?`<div class="gh"><span>${FIELDS.source}</span></div><div class="grp">${l?`<div class="cell"><span class="lbl">${esc(l)}</span></div>`:''}${e}</div>`:''}
   const v=fv(t,'source');
-  let h=`<div class="gh"><span>${FIELDS.source}</span></div><div class="grp"><label class="cell"><span>المصدر</span><select data-srcsel="1" aria-label="مصدر المهمة" style="color:${v?'var(--ink)':'var(--ink3)'}"><option value="" ${v?'':'selected'} disabled>اختر المصدر</option>${Object.entries(SRC).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
-  if(v==='other')h+=`<label class="cell"><span>حدّد المصدر</span><input data-f="source_other" type="text" value="${esc(fv(t,'source_other'))}" placeholder="اكتب اسم الجهة"></label>`;
-  return h+em()+'</div><div class="gf">إذا وصلت المهمة بالبريد اكتب موضوعه ليسهل الرجوع للرسالة والبحث بها (اختياري).</div>';
+  let h=`<div class="gh"><span>${FIELDS.source}</span></div><div class="grp"><label class="cell${missC('source')}"><span>المصدر${star('source')}</span><select data-srcsel="1" aria-label="مصدر المهمة" style="color:${v?'var(--ink)':'var(--ink3)'}"><option value="" ${v?'':'selected'} disabled>اختر المصدر</option>${Object.entries(SRC).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+  if(v==='other')h+=`<label class="cell${missC('source_other')}"><span>حدّد المصدر<b class="req" aria-hidden="true">*</b></span><input data-f="source_other" type="text" value="${esc(fv(t,'source_other'))}" placeholder="اكتب اسم الجهة"></label>`;
+  return h+em()+'</div>'+(v==='email'?'<div class="gf">بيانات البريد إلزامية، وتسهّل الرجوع للرسالة والبحث بها.</div>':'');
 }
 function projBlock(t){
   if(!EDT){const p=t?.project;return p?.name?`<div class="gh"><span>المشروع</span></div><div class="grp"><div class="cell"><span class="rtag">${esc(p.no)}</span><span class="lbl">${esc(p.name)}</span></div></div>`:''}
   const pl=fv(t,'project_linked'),pj=fv(t,'project')||null;
-  let h=`<div class="gh"><span>الربط بمشروع</span></div><div class="grp"><div class="cell st"><span>هل المهمة مربوطة بمشروع؟</span><div class="segf" role="group">${[['1','نعم'],['0','لا']].map(([v,l])=>`<button data-projseg="${v}" aria-pressed="${pl===(v==='1')}">${l}</button>`).join('')}</div></div>`;
+  let h=`<div class="gh"><span>الربط بمشروع</span></div><div class="grp"><div class="cell st${missC('project_linked')}"><span>هل المهمة مربوطة بمشروع؟${EDT?'<b class="req" aria-hidden="true">*</b>':''}</span><div class="segf" role="group">${[['1','نعم'],['0','لا']].map(([v,l])=>`<button data-projseg="${v}" aria-pressed="${pl===(v==='1')}">${l}</button>`).join('')}</div></div>`;
   if(pl===true){
     if(pj?.name)h+=`<div class="cell"><span class="rtag m">${esc(pj.no)}</span><span class="lbl">${esc(pj.name)}</span><button class="rm" data-prjrm="1" aria-label="تغيير المشروع">${ic(I.x,'width:14px;height:14px')}</button></div>`;
     else h+=`<label class="cell addc"><span class="plus">${ic(I.hash)}</span><input id="prjQ" type="text" placeholder="ابحث باسم المشروع أو رقمه" autocomplete="off" value="${esc(D.prjQ||'')}"></label><div class="res inl" id="prjR">${prjList(D.prjQ)}</div>`;
@@ -704,7 +712,7 @@ function paintSheet(){
   if(D.id&&!t){$('#sheet').classList.add('modal');$('#sheet').innerHTML=`<div class="sh"><h2>حُذفت هذه المهمة</h2><button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div>`;return}
   const isNew=!t,ed=canEditT(t),adm=ed,cu=t&&canUpd(t),asg=fv(t,'assignees')||[];EDT=ed;
   $('#sheet').classList.add('modal');$('#sheet').setAttribute('aria-label',isNew?'مهمة جديدة':'تفاصيل المهمة');
-  let h=`<div class="sh">${ed?`<div style="flex:1"><span class="mt">${isNew?'مهمة جديدة':'تفاصيل المهمة'}</span><input data-f="title" type="text" value="${esc(fv(t,'title'))}" placeholder="عنوان المهمة" aria-label="عنوان المهمة" style="width:100%"></div>`:`<div style="flex:1"><span class="mt">تفاصيل المهمة</span><h2>${prMark(t)}${esc(t.title)}</h2></div>`}<button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div><div class="mscroll"><div class="sb">`;
+  let h=`<div class="sh">${ed?`<div style="flex:1"><span class="mt">${isNew?'مهمة جديدة':'تفاصيل المهمة'}</span><input data-f="title" type="text" value="${esc(fv(t,'title'))}" placeholder="عنوان المهمة *" aria-label="عنوان المهمة (إلزامي)" aria-required="true" class="${missC('title').trim()}" style="width:100%"></div>`:`<div style="flex:1"><span class="mt">تفاصيل المهمة</span><h2>${prMark(t)}${esc(t.title)}</h2></div>`}<button class="xb" data-close aria-label="إغلاق">${ic(I.x)}</button></div><div class="mscroll"><div class="sb">`;
   let stB='';
   if(t){
     const us=D.ust||t.status;let h='';
@@ -720,13 +728,13 @@ function paintSheet(){
   let cfB='';
   if(D.conflict)cfB=`<div class="callout red" style="margin-top:16px"><b>تعديل متزامن</b><br>عدّل شخص آخر: ${esc(D.conflict.map(k=>FIELDS[k]).join('، '))} أثناء تحريرك. هل تستبدل قيمته بقيمتك؟<div class="sact"><button class="btn red" id="forceSave">احفظ قيمتي</button><button class="btn" id="dropMine">تجاهل تعديلاتي</button></div></div>`;
   const srcB=srcBlock(t)+projBlock(t);
-  let aB=`<div class="gh"><span>${FIELDS.assignees}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp">`;
+  let aB=`<div class="gh"><span>${FIELDS.assignees}${star('assignees')}</span><span>${asg.length>1?asg.length+' زملاء':''}</span></div><div class="grp${missC('assignees')}">`;
   const perTxt=id=>{const p=t?.per?.[id];return p?`${ST[p.status]?.[0]||''} · ${p.status==='done'?100:(p.progress??0)}% · ${ago(p.at)}`:(t?'لم يحدّث بعد':'')};
   aB+=asg.map(id=>`<div class="cell">${av(id)}<span class="lbl">${esc(nm(id))}${id===ME.id?' <span class="fm">(أنت)</span>':''}<span class="fm" style="display:block">${esc([ttl(id),perTxt(id)].filter(Boolean).join(' · '))}</span></span>${adm?`<button class="rm" data-unasg="${esc(id)}" aria-label="إزالة ${esc(nm(id))}">${ic(I.x,'width:14px;height:14px')}</button>`:''}</div>`).join('')||(adm?'':'<div class="cell muted">—</div>');
   if(adm)aB+=`<div class="picker"><label class="cell addc"><span class="plus">${ic(I.plus)}</span><input id="asgQ" type="text" placeholder="${asg.length?'أضف زميلاً آخر…':'اختر زميلاً أو أكثر…'}" autocomplete="off" value="${esc(D.asgQ||'')}"></label><div class="res inl" id="asgR" hidden></div></div>`;
   aB+=`</div>`;
   let sB=`<div class="gh"><span>الجدول الزمني والأولوية</span></div><div class="grp">`;
-  if(adm)sB+=`<div class="cell st"><span>${FIELDS.priority}</span><div class="segf">${Object.entries(PR).map(([k,[l,c]])=>`<button data-pseg="${k}" style="--c:${c}" aria-pressed="${k===(fv(t,'priority')||'medium')}">${l}</button>`).join('')}</div></div>`;
+  if(adm)sB+=`<div class="cell st${missC('priority')}"><span>${FIELDS.priority}${star('priority')}</span><div class="segf">${Object.entries(PR).map(([k,[l,c]])=>`<button data-pseg="${k}" style="--c:${c}" aria-pressed="${k===(fv(t,'priority')||(t?'medium':''))}">${l}</button>`).join('')}</div></div>`;
   else sB+=`<div class="cell"><span>${FIELDS.priority}</span><span class="v">${cap(PR,t.priority)}</span></div>`;
   sB+=cell(t,'start_date','date')+cell(t,'due_date','date');
   if(!adm&&!t.start_date&&!t.due_date)sB+=`<div class="cell"><span>المدة</span><span class="v">لم يحددها المدير بعد</span></div>`;
@@ -762,12 +770,17 @@ async function saveFields(force){
   const dr=D.draft;
   for(const k of Object.keys(dr))if(typeof dr[k]==='string')dr[k]=dr[k].trim();
   const t=D.id?T.get(D.id):null,get=k=>k in dr?dr[k]:(t?.[k]??'');
-  if(!get('title'))return bad('اكتب عنوان المهمة');
-  if(!D.id&&!get('source'))return bad('اختر مصدر المهمة');
-  if(get('source')==='other'&&!String(get('source_other')||'').trim())return bad('اكتب مصدر المهمة');
-  if(!D.id&&get('project_linked')==='')return bad('حدّد هل المهمة مربوطة بمشروع (نعم / لا)');
+  {const empty=k=>{const v=get(k);return Array.isArray(v)?!v.length:!String(v??'').trim()};
+   const keys=[...REQ,...(get('source')==='email'?EMAIL_REQ:[]),...(get('source')==='other'?['source_other']:[])];
+   // new task: every required field; existing task: block only clearing a required field
+   const miss=keys.filter(k=>(D.id?(k in dr):true)&&empty(k));
+   if(!D.id&&get('project_linked')==='')miss.push('project_linked');
+   if(miss.length){D.miss=new Set(miss);paintSheet();
+     const lbl=k=>k==='project_linked'?'الربط بمشروع':k==='source_other'?'المصدر الآخر':FIELDS[k];
+     bad('أكمل الحقول الإلزامية: '+miss.map(lbl).join('، '));
+     setTimeout(()=>{const f=$('#sheet .miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})},30);return}
+   D.miss=null}
   if(get('project_linked')===true&&!get('project')?.name)return bad('اختر المشروع من القائمة');
-  if(!(get('assignees')||[]).length)return bad('أسند المهمة لزميل واحد على الأقل');
   if(get('start_date')&&get('due_date')&&get('due_date')<get('start_date'))return bad('تاريخ النهاية قبل تاريخ البداية');
   const at=nowIso();
   if(!D.id){
@@ -1041,15 +1054,15 @@ document.addEventListener('click',async e=>{
   const t=D.id?eff(D.id):null,raw=D.id?T.get(D.id):null;
   const later=()=>{if(D&&!D.dirty&&!document.activeElement?.matches?.('#extD,#extR,#subT,#uNote')){D.busy=false;paintSheet()}};
   if(d.useg){D.ust=d.useg;D.busy=true;D.upr=$('#uPr')?.value;D.unote=$('#uNote')?.value;return paintSheet()}
-  if(d.pseg){D.draft.priority=d.pseg;D.dirty=true;D.closeOk=false;return paintSheet()}
-  if(d.projseg){const y=d.projseg==='1';D.draft.project_linked=y;if(!y)D.draft.project=null;D.dirty=true;D.closeOk=false;paintSheet();if(y)setTimeout(()=>$('#prjQ')?.focus(),30);return}
+  if(d.pseg){D.draft.priority=d.pseg;D.miss?.delete('priority');D.dirty=true;D.closeOk=false;return paintSheet()}
+  if(d.projseg){const y=d.projseg==='1';D.draft.project_linked=y;D.miss?.delete('project_linked');if(!y)D.draft.project=null;D.dirty=true;D.closeOk=false;paintSheet();if(y)setTimeout(()=>$('#prjQ')?.focus(),30);return}
   if(d.prjno){const p=PROJ.find(x=>String(x.no)===d.prjno);if(!p)return;D.draft.project={no:p.no,name:p.name};D.prjQ='';D.dirty=true;D.closeOk=false;return paintSheet()}
   if(d.prjrm){D.draft.project=null;D.prjQ='';D.dirty=true;D.closeOk=false;paintSheet();setTimeout(()=>$('#prjQ')?.focus(),30);return}
   if(el.id==='uSave'){const ok=await setStatus(D.id,D.ust||t.status,$('#uPr').value,$('#uNote').value.trim());if(ok){D.ust=D.upr=D.unote=undefined}D.busy=false;return paintSheet()}
   if(el.id==='fSave')return saveFields(false);
   if(el.id==='forceSave')return saveFields(true);
   if(el.id==='dropMine'){D={id:D.id,base:clone(T.get(D.id)),draft:{},dirty:false};return paintSheet()}
-  if(d.asg){let a=[...(D.draft.assignees??raw?.assignees??[])];a=a.includes(d.asg)?a.filter(x=>x!==d.asg):[...a,d.asg];D.draft.assignees=a;D.dirty=true;D.closeOk=false;D.asgOpen=true;D.asgQ=$('#asgQ')?.value||'';paintSheet();const q=$('#asgQ');if(q){q.focus();searchPeople(q.value.trim())}return}
+  if(d.asg){let a=[...(D.draft.assignees??raw?.assignees??[])];a=a.includes(d.asg)?a.filter(x=>x!==d.asg):[...a,d.asg];D.draft.assignees=a;D.miss?.delete('assignees');D.dirty=true;D.closeOk=false;D.asgOpen=true;D.asgQ=$('#asgQ')?.value||'';paintSheet();const q=$('#asgQ');if(q){q.focus();searchPeople(q.value.trim())}return}
   if(d.unasg){D.draft.assignees=(D.draft.assignees??raw?.assignees??[]).filter(x=>x!==d.unasg);D.dirty=true;return paintSheet()}
   if(el.id==='del')return alertBox(`<div class="ab"><h3>حذف المهمة؟</h3><p>سيُحذف «${esc(raw.title)}» وسجل نشاطه نهائياً.</p></div><div class="abtns"><button data-aclose class="b">إلغاء</button><button class="d" id="delOk">حذف</button></div>`);
   if(d.sub){const s=t.subs.find(x=>x.id===d.sub),done=!s.done,at=nowIso();
@@ -1071,7 +1084,7 @@ async function addSub(){
 }
 document.addEventListener('change',async e=>{
   const el=e.target;
-  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
+  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;if(D.miss?.delete(el.dataset.f)){el.closest('.cell')?.classList.remove('miss');el.classList.remove('miss')}return}
   if(el.id==='sort'){F.sort=el.value;saveF();return paint()}
   if(el.id==='fWho'){F.who=el.value;return paint()}
   if(el.id==='fDue'){F.due=el.value;if(F.due!=='range')F.dfrom=F.dto='';paint();if(F.due==='range')$('#fFrom').focus();return}
@@ -1079,7 +1092,7 @@ document.addEventListener('change',async e=>{
   if(el.id==='fTo'){F.dto=el.value;return paint()}
   if(el.dataset.impmap!=null&&IMP){IMP.map[el.dataset.impmap]=el.value;return paintImport()}
   if(el.id==='impFile'&&el.files[0]){const f=el.files[0];el.value='';return impFile(f)}
-  if(el.dataset.srcsel&&D){D.draft.source=el.value;if(el.value!=='other')D.draft.source_other='';D.dirty=true;D.closeOk=false;paintSheet();if(el.value==='other')setTimeout(()=>$('#sheet [data-f=source_other]')?.focus(),30);return}
+  if(el.dataset.srcsel&&D){D.draft.source=el.value;D.miss?.delete('source');if(el.value!=='other')D.draft.source_other='';if(el.value!=='email'){for(const k of EMAIL_REQ)if(D.draft[k]||T.get(D.id)?.[k])D.draft[k]=''}D.dirty=true;D.closeOk=false;paintSheet();if(el.value==='other')setTimeout(()=>$('#sheet [data-f=source_other]')?.focus(),30);if(el.value==='email')setTimeout(()=>$('#sheet [data-f=email_subject]')?.focus(),30);return}
   if(el.dataset.lbl){const id=el.dataset.lbl,label=el.value.trim();await teamWrite(m=>{m[id]={...(m[id]||{}),role:m[id]?.role||'member',label,removed:false}},label?'تم حفظ اسم العرض: '+label:'أُزيل اسم العرض');return}
   if(el.dataset.role){const id=el.dataset.role,role=el.value;await teamWrite(m=>{m[id]={...(m[id]||{}),role,removed:false}},`${nm(id)}: ${ROLES[role][0]}`);return}
   if(el.dataset.st){const t=eff(el.dataset.st);return setStatus(t.id,el.value,el.value==='done'?100:t.raw,'')}
@@ -1098,7 +1111,7 @@ document.addEventListener('input',e=>{
   if(el.id==='tmQ'){TM.q=el.value;clearTimeout(searchTeam.h);const q=el.value.trim();searchTeam.h=setTimeout(()=>searchTeam(q),180);return}
   if(el.id==='tmTitle'){TM.title=el.value;return}
   if(el.id==='prjQ'&&D){D.prjQ=el.value;D.busy=true;const r=$('#prjR');if(r)r.innerHTML=prjList(el.value);return}
-  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;return}
+  if(el.dataset.f&&D){D.draft[el.dataset.f]=el.value;D.dirty=true;D.closeOk=false;if(D.miss?.delete(el.dataset.f)){el.closest('.cell')?.classList.remove('miss');el.classList.remove('miss')}return}
   if(D&&el.matches('#subT,#extD,#extR'))D.busy=true;
 });
 document.addEventListener('focusout',e=>{if(MN&&e.target===MN.el)setTimeout(()=>{if(MN&&document.activeElement!==MN.el)mntClose()},150)});
